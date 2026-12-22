@@ -16,6 +16,13 @@ const Village = (() => {
       declined: "Ostrzegę straże przy bramie.",
       thanks: "Szlak przez ruiny znów jest bezpieczny.",
     },
+    {
+      name: "Hertma", role: "Lekarka", sprite: "healer", x: 320, y: 182,
+      mission: "hospital", title: "Nocny dyżur",
+      request: "Przynieśli do szpitala dwóch rannych. Jeden ma złamaną rękę, drugiego ugryzł demon. Pomożesz mi, zanim jad zacznie działać?",
+      declined: "Zajmę się nimi. Wróć, jeśli możesz.",
+      thanks: "Obaj są już bezpieczni. Dziękuję za pomoc!",
+    },
   ];
 
   function create() {

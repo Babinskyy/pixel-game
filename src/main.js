@@ -20,6 +20,10 @@
       create: Combat.create, render: Arena.render,
       label: "Kamienny krąg. Pokonaj demona runicznym ostrzem.",
     },
+    hospital: {
+      create: Hospital.create, render: Infirmary.render,
+      label: "Szpital. Pomóż Hertmie w trzech zabiegach.",
+    },
   };
   let state, place;
   const hearts = Array.from({length:Combat.hearts}, () => $("#hearts").appendChild(document.createElement("span")));
@@ -34,6 +38,7 @@
 
   function missionWon() {
     if (state.phase !== "end") return false;
+    if (place === "hospital") return state.won;
     return place === "combat" ? state.boss.hp === 0 : state.fixed.every(Boolean);
   }
 
@@ -55,6 +60,18 @@
       $("#chapter").textContent = "ZIELONE KRAINY";
       $("#heading").textContent = "Pauza";
       $("#description").textContent = "Podejdź do mieszkańca z wykrzyknikiem i naciśnij E. Zadania możesz wykonać w dowolnej kolejności.";
+    } else if (place === "hospital") {
+      $("#chapter").textContent = "SZPITAL • NOCNY DYŻUR";
+      $("#heading").textContent = paused ? "Pauza" : won ? "Ranni ocaleni" : "Zabieg przerwany";
+      const help = [
+        "Naciśnij spację, gdy znacznik jest w zielonym polu. Najpierw ułóż szynę, potem załóż trzy opaski.",
+        "Klawiszami A i D prowadź znacznik za zielonym polem. W polu trzymaj E. Po wyjęciu kła przesuwaj wacik i przytrzymaj E nad każdą plamą.",
+        "Zapamiętaj kolejność błysków i odtwórz ją klawiszami 1, 2 i 3. Pierwsza seria ma trzy błyski, druga pięć.",
+      ];
+      const reason = state.left>0 ? "Trzy błędy." : "Czas minął.";
+      $("#description").textContent = paused ? help[state.stage] : won
+        ? "Odtrutka zadziałała. Hertma czuwa przy łóżkach, a obaj pacjenci spokojnie śpią."
+        : reason+" Hertma przejęła opiekę nad rannymi. Możesz powtórzyć ten etap.";
     } else if (place === "combat") {
       $("#chapter").textContent = "KAMIENNY KRĄG";
       $("#heading").textContent = paused ? "Pauza" : won ? "Demon zgładzony" : "Żarłacz zwyciężył";
@@ -70,7 +87,7 @@
         : won ? "Znaki rozbłysły i demon uciekł w las. Pistores i jego dzieci są bezpieczni."
         : "Demon przedarł się przez lukę. Napraw wszystkie pięć znaków przed nocą.";
     }
-    $("#restart").textContent = paused ? "Powtórz zadanie" : "Spróbuj ponownie";
+    $("#restart").textContent = place==="hospital" ? "Powtórz etap" : paused ? "Powtórz zadanie" : "Spróbuj ponownie";
     $(paused ? "#resume" : won ? "#home" : "#restart").focus();
   }
 
@@ -83,14 +100,16 @@
     modal();
   }
 
-  function start(destination) {
+  function start(destination,stage=0) {
     place = destination;
     village.phase = "play";
     village.paused = false;
-    state = places[place].create();
+    state = places[place].create(stage);
     $("main").dataset.place = place;
     $("main").classList.remove("attack","talking");
     $("#conversation").hidden = $("#greeting").hidden = true;
+    $("#patient").hidden = $("#alchemy").hidden = true;
+    $("#clockLabel").textContent = place==="hospital" ? "Czas" : "Do nocy";
     $("h1").textContent = place === "village" ? "Zielone Krainy" : "Ostatni krąg";
     $("#objective").textContent = place === "village" ? "Zadania mieszkańców" : "Napraw znaki ochronne";
     c.canvas.setAttribute("aria-label",places[place].label);
@@ -138,7 +157,7 @@
   $("#audio").onclick = audio;
   $("#pause").onclick = $("#resume").onclick = pause;
   $("#home").onclick = () => start("village");
-  $("#restart").onclick = () => start(place);
+  $("#restart").onclick = () => start(place,state.stage);
   $("#accept").onclick = () => respond(true);
   $("#decline").onclick = () => respond(false);
   window.addEventListener("keydown", e => {
@@ -159,13 +178,14 @@
       return;
     }
     const combatKey = place === "combat" && ["Space","ShiftLeft","ShiftRight"].includes(e.code);
-    if (combatKey && (state.paused || state.phase === "end")) return;
-    if (controls.has(e.code) || combatKey) {
+    const hospitalKey = place === "hospital" && (e.code==="Space" || /^(Digit|Numpad)[123]$/.test(e.code));
+    if ((combatKey || hospitalKey) && (state.paused || state.phase === "end")) return;
+    if (controls.has(e.code) || combatKey || hospitalKey) {
       e.preventDefault();
       if (!state.paused && state.phase !== "end" && !e.repeat) {
         Sound.start();
         keys.add(e.code);
-        if (combatKey) pressed.add(e.code);
+        if (combatKey || hospitalKey) pressed.add(e.code);
       }
     } else if (!e.repeat) {
       if (e.code === "Escape") pause();
@@ -175,7 +195,7 @@
   window.addEventListener("keyup", e => keys.delete(e.code));
   function loseFocus() {
     clearInput();
-    if (!state.paused && ["play","attack","finish"].includes(state.phase)) pause();
+    if (!state.paused && ["play","attack","finish","cleared"].includes(state.phase)) pause();
   }
   window.addEventListener("blur", loseFocus);
   document.addEventListener("visibilitychange", () => { if (document.hidden) loseFocus() });
@@ -213,20 +233,52 @@
     }
   }
 
+  function clockHud(duration,warning=10) {
+    const left = Math.ceil(state.left);
+    const clock = "0:" + String(left).padStart(2,"0");
+    if ($("#time").textContent !== clock) $("#time").textContent = clock;
+    $("#clock").classList.toggle("urgent",left<=warning);
+    $("#track div").style.transform = "scaleX(" + state.left/duration + ")";
+  }
+
+  function hospitalHud() {
+    const s = state, stage = Hospital.stages[s.stage];
+    $("#patient").hidden = s.stage===2;
+    $("#alchemy").hidden = s.stage!==2;
+    const updates = {
+      h1: "Nocny dyżur",
+      "#objective": stage.title,
+      "#score": (s.stage+1)+"/"+Hospital.stages.length,
+      "#mistakes": "Błędy " + s.errors + "/" + Hospital.maxErrors,
+      "#guide": Hospital.hint(s),
+    };
+    for (const [selector,text] of Object.entries(updates)) {
+      const el = $(selector);
+      if (el.textContent!==text) el.textContent = text;
+    }
+    $("#procedure").classList.toggle("error",s.flash>0 || s.danger>0);
+    $("#procedure").classList.toggle("success",s.phase==="cleared");
+    const keyHints = [
+      "<kbd>Spacja</kbd> Zatrzymaj znacznik",
+      "<kbd>A</kbd><kbd>D</kbd> Ruch<i></i><kbd>E</kbd> Przytrzymaj",
+      "<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Wybierz fiolkę",
+    ];
+    const controls = s.phase==="ready" ? "<kbd>Spacja</kbd> Rozpocznij etap" : keyHints[s.stage];
+    if ($("#medicalKeys").innerHTML!==controls) $("#medicalKeys").innerHTML = controls;
+    clockHud(stage.seconds,5);
+  }
+
   function updateHud() {
+    if (place === "hospital") return hospitalHud();
     if (place === "combat") return combatHud();
     if (place === "village") {
       const score = state.completed.size + "/" + Village.residents.length;
       if ($("#score").textContent !== score) $("#score").textContent = score;
       return villageHud();
     }
-    const left = Math.ceil(state.left);
     const score = state.fixed.filter(Boolean).length + "/" + Quest.stones.length;
-    const clock = "0:" + String(left).padStart(2,"0");
     if ($("#score").textContent !== score) $("#score").textContent = score;
-    if ($("#time").textContent !== clock) $("#time").textContent = clock;
-    $("#clock").classList.toggle("urgent",left <= 10);
-    $("#track div").style.transform = "scaleX(" + state.left / Quest.duration + ")";
+    clockHud(Quest.duration);
     $("main").classList.toggle("attack",state.phase === "attack" || state.phase === "end");
     $("#hint").hidden = state.near === -1;
     if (state.near !== -1) {
@@ -251,6 +303,10 @@
         attack: keys.has("Space") || pressed.has("Space"),
         dodge: pressed.has("ShiftLeft") || pressed.has("ShiftRight"),
       };
+      if (place==="hospital") {
+        input.space = pressed.has("Space");
+        input.vial = [1,2,3].find(n=>pressed.has("Digit"+n) || pressed.has("Numpad"+n));
+      }
       while (elapsed>0) {
         const dt = Math.min(elapsed, 1/60);
         if (place === "village") {
@@ -258,6 +314,12 @@
         } else if (place === "combat") {
           Combat.step(state,input,dt).forEach(Sound.cue);
           input.dodge = false;
+          pressed.clear();
+        } else if (place === "hospital") {
+          const event = Hospital.step(state,input,dt);
+          if (event) Sound.cue(event);
+          input.space = false;
+          input.vial = undefined;
           pressed.clear();
         } else {
           const event = Quest.step(state,input,dt);
@@ -274,7 +336,8 @@
     }
     requestAnimationFrame(frame);
   }
-  const openLevel = () => start(location.hash === "#walka" ? "combat" : location.hash === "#znaki" ? "runes" : "village");
+  const shortcuts = { "#walka":"combat", "#znaki":"runes", "#szpital":"hospital" };
+  const openLevel = () => start(shortcuts[location.hash] || "village");
   window.addEventListener("hashchange",openLevel);
   openLevel();
   requestAnimationFrame(frame);

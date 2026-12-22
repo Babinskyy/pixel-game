@@ -57,7 +57,21 @@ for (const [direction,name,mission] of [[-1,"Pistores","runes"],[1,"Mira","comba
   });
 }
 
-test("Oba zadania można wykonać w odwrotnej kolejności", () => {
+test("Hertma czeka na północy rynku i pozwala przyjąć dyżur po odmowie", () => {
+  const state = Village.create();
+  walk(state,0,-1,.4);
+  const npc = Village.talk(state);
+  assert.equal(npc.name,"Hertma");
+  assert.equal(npc.role,"Lekarka");
+  assert.equal(Village.answer(state,false),undefined);
+  assert.equal(state.completed.size,0);
+  Village.talk(state);
+  assert.equal(Village.answer(state,true),"hospital");
+  Village.complete(state,"hospital");
+  assert.equal(state.reply,npc.thanks);
+});
+
+test("Walka, znaki i dyżur są dostępne niezależnie", () => {
   const state = Village.create();
   walk(state,1,0,1.1);
   Village.talk(state);
@@ -66,7 +80,11 @@ test("Oba zadania można wykonać w odwrotnej kolejności", () => {
   assert.equal(state.reply,"");
   Village.talk(state);
   Village.complete(state,Village.answer(state,true));
-  assert.deepEqual([...state.completed],["combat","runes"]);
+  walk(state,1,0,1.1);
+  walk(state,0,-1,.4);
+  Village.talk(state);
+  Village.complete(state,Village.answer(state,true));
+  assert.deepEqual([...state.completed],["combat","runes","hospital"]);
   assert.equal(Village.create().completed.size,0);
 });
 

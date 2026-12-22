@@ -4,9 +4,9 @@ Krótka gra pixel art na komputer. Otwórz `index.html` w przeglądarce. Gra dzi
 
 ## Zielone Krainy
 
-![Bohater na rynku w Zielonych Krainach między piekarzem i strażniczką](assets/rynek.png)
+![Bohater na rynku w Zielonych Krainach przed piekarzem, lekarką i strażniczką](assets/rynek.png)
 
-Podejdź do mieszkańca z wykrzyknikiem i naciśnij **E**. Piekarz Pistores czeka po lewej stronie rynku i potrzebuje pomocy w ochronie chaty. Strażniczka Mira po prawej poprosi o pokonanie demona. Obie misje są dostępne od początku.
+Podejdź do mieszkańca z wykrzyknikiem i naciśnij **E**. Piekarz Pistores czeka po lewej stronie rynku i potrzebuje pomocy w ochronie chaty. Strażniczka Mira po prawej poprosi o pokonanie demona. Na wprost bohatera stoi lekarka Hertma, która szuka pomocy w szpitalu. Wszystkie trzy zadania są dostępne od początku.
 
 W rozmowie kliknij odpowiedź albo wybierz ją strzałkami i zatwierdź Enterem. Przyjęcie zadania przenosi bohatera na miejsce. Po odmowie możesz wrócić do rozmowy w każdej chwili.
 
@@ -30,6 +30,20 @@ Podejdź do Żarłacza nocy i przytrzymaj **spację**. Bohater sam zwraca się k
 
 Po ataku demon na chwilę traci siły. Gdy zobaczysz **Obrażenia x2**, podejdź i kontratakuj. Po utracie połowy zdrowia Żarłacz przyspiesza. Po porażce możesz powtórzyć sam pojedynek.
 
+## Nocny dyżur
+
+Podejdź do Hertmy, porozmawiaj z nią i przyjmij zadanie albo otwórz [szpital](index.html#szpital) bezpośrednio. Widzisz stół zabiegowy oczami bohatera. Przeczytaj wskazówkę i naciśnij **spację**, żeby uruchomić zegar każdego etapu.
+
+![Widok z pierwszej osoby podczas usztywniania ręki](assets/dyzur.png)
+
+| Etap | Czas | Jak grać |
+| --- | --- | --- |
+| Złamane przedramię | 16 s | Naciśnij spację, gdy znacznik znajdzie się w zielonym polu. Ułóż szynę, a potem załóż trzy opaski. |
+| Kieł demona | 22 s | Przesuwaj znacznik klawiszami A i D lub strzałkami. Trzymaj E w zielonym polu i puść, gdy znacznik je opuści. Po wyjęciu kła przesuwaj wacik i przytrzymaj E nad każdą z trzech plam. |
+| Odtrutka | 22 s | Obserwuj rozbłyski fiolek. Powtórz klawiszami 1, 2 i 3 najpierw serię trzech błysków, a potem serię pięciu. |
+
+Trzeci błąd lub upływ czasu przerywa bieżący etap. Wybierz **Powtórz etap**, by spróbować ponownie bez utraty wcześniejszych wyników. Powrót na rynek przed zakończeniem dyżuru oznacza, że przy ponownym przyjęciu zadania zaczniesz od pierwszego etapu.
+
 ## Sterowanie
 
 | Klawisze | Działanie |
@@ -50,12 +64,14 @@ Utrata aktywności okna wstrzymuje rozgrywkę. W menu pauzy podczas misji możes
 - `src/village.js` zawiera listę mieszkańców, pozycje, treść rozmów, powiązania z zadaniami i logikę rynku. `src/square.js` rysuje mieszkańców, ich portrety i znaczniki.
 - `src/quest.js` zawiera reguły, pozycje kamieni, kolizje i czas na wykonanie zadania.
 - `src/combat.js` obsługuje ruch na arenie, ataki, uniki i obrażenia. `src/arena.js` rysuje pojedynek i ostrzeżenia.
+- `src/hospital.js` zawiera reguły i czas trzech minigier. `src/infirmary.js` rysuje dłonie, narzędzia i efekty zabiegów.
 - `src/sprites.js` i `src/scene.js` rysują postacie, kamienie, światła i animację bariery na płótnie 640 × 360.
 - `src/main.js` obsługuje sterowanie, interfejs i pętlę gry.
 - `src/sound.js` generuje dźwięki przez Web Audio.
 - Tło [Zielonych Krain](assets/zielone-krainy.png) powstało we wbudowanym ImageGen. [Treść polecenia](assets/zielone-krainy.md) opisuje rynek i zabudowę.
 - Tło [polany](assets/polana.png) powstało w ImageGen. [Polecenie do generatora](assets/polana.md) opisuje kompozycję.
 - Tło [areny](assets/arena.png) powstało we wbudowanym ImageGen. [Treść polecenia](assets/arena.md) opisuje ruiny i układ pola walki.
+- Widoki [stołu zabiegowego](assets/szpital.png) i [stanowiska do przygotowania odtrutki](assets/odtrutka.png) powstały we wbudowanym ImageGen. [Treść obu poleceń](assets/szpital.md) opisuje sceny w szpitalu.
 - Krój Jersey 10 z pakietu `@fontsource/jersey-10` 5.3.1 jest dołączony z [licencją SIL OFL](assets/jersey-LICENSE.txt).
 
-Testy logiki wioski i obu misji uruchomisz poleceniem `node --test` w Node.js 20 lub nowszym.
+Testy logiki wioski i trzech misji uruchomisz poleceniem `node --test` w Node.js 20 lub nowszym.

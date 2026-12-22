@@ -10,6 +10,45 @@ const Square = (() => {
     d:"#1d2955", B:"#334e92", L:"#648fdc", c:"#a6dbff",
   };
   const sprites = {
+    healer: `
+.......XXXXXX
+.....XXttllllXX
+....XtlGGGGGGGlX
+...XtlGGgggggGGlX
+..XtlGGwwwwwwwGGlX
+..XlGwaaaaaaaawGlX
+.XlGwwbbhbbhhbbwGX
+.XGGwbhsWWsWWshwGX
+.XGwbhsWWWWWWWhwGX
+.XGwbsshhWWWbhswGX
+.XGwhSWWWWWWWWWwGX
+.XGwhSWXkWWWXkWwGX
+.XGwbsWXXWWWXXSwGX
+.XGwhbSSWWWWWSswGX
+.XgwbhssWWsWWsbwGX
+.XgwbhhbsSSSbhhwGX
+.XggwbhhwbbwhhwgGX
+..XGGwwhbwwbhwwGlX
+.XlGGGwwyttywwGGlX
+.XlGGgwMwyYwwgGGGlX
+XllGGXwaMwwMwXGGlGX
+XlGGgXwaawMwwXGGggX
+XGGggXwaawMwwXggggX
+XwMwMXbhhyyhbXwMMwX
+XaaawXbbbyybbXwwwwX
+.XssXGwwaaawwGXssX
+..XXlGwaaaawwGlXX
+..XlGGwawwwwMGGlX
+..XlGgwawwwMMgGgX
+.XlGGgwawwMMMgGGgX
+.XlGGgwwMMwMMgGGgX
+.XGGggMMMMMMMgGggX
+.XgggggggggggggggX
+..XXXbbXXXXXXbbXX
+....XbbhX..XhbbX
+....XbbbX..XbbbX
+...XhbbbX..XbbbhX
+...XXXXXX..XXXXXX`,
     baker: `
 .......XXXXXXXX
 .....XXaaaaaawwXX
@@ -122,6 +161,21 @@ XHHyyyyyyyHHhX
 .XhhHHHHHHhhX
 ..XSSsbbbbXX
 ...XXX`);
+    }
+    if (npc.sprite==="healer") {
+      glow(c,-7,-13,15,"#10ebcd",.46);
+      pixels(c,colors,-12,-21+bob,`
+...XyyX
+...XbbX
+...XccX
+..XcwwcX
+.XcwaawcX
+XcctttttcX
+XctwtttGlX
+XctttllGlX
+.XllllllX
+..XssSsX
+...XXXX`);
     }
     c.restore();
   }

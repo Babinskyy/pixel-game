@@ -137,7 +137,10 @@ p { margin: .9cqw 0 1.8cqw; line-height: 1.1 }
 
 /* Wioska */
 main:not([data-place="village"]) :is(#market, #speak),
-main:not([data-place="runes"]) :is(#forest, #clock, #repair),
+main:not([data-place="runes"]) :is(#forest, #repair),
+main:not([data-place="hospital"]) :is(#procedure, #medicalKeys),
+main:is([data-place="village"],[data-place="combat"]) #clock,
+[data-place="hospital"] :is(#movement, #sun),
 main:not([data-place="combat"]) :is(#ruins, #vitals, #boss, #fight),
 [data-place="combat"] #quest, .talking footer { display: none }
 #greeting {
@@ -219,3 +222,29 @@ main:not([data-place="combat"]) :is(#ruins, #vitals, #boss, #fight),
 #instruction { left: 50%; bottom: 8.5cqw; border-block: var(--px) solid #ba8c58 }
 #signal { color: #ff9878; transform: translate(-50%,-100%); line-height: 1 }
 #signal.critical { color: #ffdb70 }
+
+/* Nocny dyżur */
+[data-place="hospital"] #clock { padding-left: 1cqw }
+#procedure {
+  position: absolute;
+  top: 10cqw;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+#guide {
+  background: #070e20f2;
+  border-block: var(--px) solid #d6aa73;
+  font-size: 2cqw;
+  padding: .25cqw 1cqw .4cqw;
+  text-shadow: 0 .16cqw #070718;
+}
+#mistakes {
+  position: absolute;
+  top: -7.6cqw;
+  font-size: 1.9cqw;
+  padding: .35cqw 1cqw;
+}
+#procedure.error #guide, #procedure.error #mistakes { color: #ff9479 }
+#procedure.success #guide { color: #7fffdc }
