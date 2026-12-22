@@ -8,9 +8,12 @@ function walk(state,dx,dy,seconds) {
   for (let i=0;i<60*seconds;i++) Village.step(state,{dx,dy},1/60);
 }
 
-// Leave the square via the southern lamps, or pass west of the fountain.
+// Pass on either side of the fountain or leave via the southern lamps.
 function approach(state,name) {
-  if (name==="Hertma") {
+  if (name==="Elara") {
+    walk(state,1,0,2);
+    walk(state,0,-1,1.3);
+  } else if (name==="Hertma") {
     walk(state,-1,0,.94);
     walk(state,0,-1,1.725);
     walk(state,1,0,.55);
@@ -48,7 +51,7 @@ test("Rozmowa i pauza wstrzymują ruch", () => {
   assert.equal(Village.talk(state),undefined);
 });
 
-for (const [name,mission] of [["Pistores","runes"],["Mira","combat"]]) {
+for (const [name,mission] of [["Pistores","runes"],["Mira","combat"],["Elara","herbs"]]) {
   test(name + " pozwala wrócić po odmowie i przyjąć właściwe zadanie", () => {
     const state = Village.create();
     approach(state,name);
@@ -84,7 +87,7 @@ test("Hertma czeka przy lecznicy i pozwala przyjąć dyżur po odmowie", () => {
   assert.equal(state.reply,npc.thanks);
 });
 
-test("Walka, znaki i dyżur są dostępne niezależnie", () => {
+test("Walka, znaki, dyżur i zielnik są dostępne niezależnie", () => {
   const state = Village.create();
   approach(state,"Mira");
   Village.talk(state);
@@ -100,7 +103,12 @@ test("Walka, znaki i dyżur są dostępne niezależnie", () => {
   assert.equal(state.near.name,"Hertma");
   Village.talk(state);
   Village.complete(state,Village.answer(state,true));
-  assert.deepEqual([...state.completed],["combat","runes","hospital"]);
+  walk(state,0,1,.1);
+  walk(state,1,0,2.25);
+  assert.equal(state.near.name,"Elara");
+  assert.equal(Village.talk(state).role,"Zielarka");
+  Village.complete(state,Village.answer(state,true));
+  assert.deepEqual([...state.completed],["combat","runes","hospital","herbs"]);
   assert.equal(Village.create().completed.size,0);
 });
 
@@ -233,4 +241,30 @@ test("Mieszkańcy poruszają się po drogach i zatrzymują podczas rozmowy i pau
   walk(state,0,1,1);
   assert.deepEqual(actors,frozen);
   assert.notEqual(Village.create().people[0],state.people[0]);
+});
+
+test("Gared przybywa tylko raz po czterech różnych zadaniach i oferuje powtarzalną próbę", () => {
+  for (const last of Village.residents) {
+    const s=Village.create();
+    const guards=()=>s.people.filter(n=>n.name==="Gared");
+    for (const npc of Village.residents) {
+      if (npc===last) continue;
+      Village.complete(s,npc.mission);
+      Village.complete(s,npc.mission);
+    }
+    assert.equal(guards().length,0);
+    Village.complete(s,last.mission);
+    Village.complete(s,last.mission);
+    assert.equal(guards().length,1);
+    walk(s,1,0,.8);
+    walk(s,0,-1,.3);
+    assert.equal(Village.talk(s).name,"Gared");
+    Village.answer(s,false);
+    assert.equal(Village.talk(s).title,"Nieskończona noc");
+    assert.equal(Village.answer(s,true),"night");
+    Village.complete(s,"night");
+    assert.equal(s.completed.size,4);
+    assert.equal(Village.talk(s).name,"Gared");
+    assert.equal(Village.answer(s,true),"night");
+  }
 });

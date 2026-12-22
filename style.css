@@ -139,13 +139,17 @@ p { margin: .9cqw 0 1.8cqw; line-height: 1.1 }
 
 /* Wioska */
 main:not([data-place="village"]) :is(#village, #speak),
-main:not([data-place="runes"]) :is(#forest, #repair),
+main:not([data-place="runes"],[data-place="herbs"]) #forest,
+main:not([data-place="runes"],[data-place="night"]) #repair,
+main:not([data-place="herbs"]) :is(#herb, #pick),
 main:not([data-place="hospital"]) :is(#procedure, #medicalKeys),
-main:is([data-place="village"],[data-place="combat"]) #clock,
+main:not([data-place="night"]) :is(#nightClock,#charges),
+main:not([data-place="hospital"],[data-place="runes"]) #clock,
 [data-place="hospital"] :is(#movement, #sun),
-main:not([data-place="combat"]) :is(#ruins, #vitals, #boss, #fight),
+main:not([data-place="combat"],[data-place="night"]) :is(#ruins, #vitals, #fight),
+main:not([data-place="combat"]) #boss,
 [data-place="combat"] #quest, .talking footer { display: none }
-#greeting {
+#greeting, #sample {
   position: absolute;
   transform: translate(-50%,-100%);
   font-size: 1.94cqw;
@@ -155,7 +159,7 @@ main:not([data-place="combat"]) :is(#ruins, #vitals, #boss, #fight),
   text-shadow: 0 .18cqw #080919;
   white-space: nowrap;
 }
-#greeting::after {
+#greeting::after, #sample::after {
   content: "";
   position: absolute;
   top: 100%;
@@ -192,6 +196,13 @@ main:not([data-place="combat"]) :is(#ruins, #vitals, #boss, #fight),
 #mission { margin-left: auto; color: #72ffe5 }
 #request { margin: .55cqw 0 1.05cqw; line-height: 1.04 }
 #accept { margin-left: 0 }
+
+/* Zielnik Elary */
+#herb { border-left: var(--px) solid #ba8c58; padding-left: 1.15cqw; margin-left: .4cqw }
+#species { color: #a7ef94; font-size: 2.3cqw }
+#sample:not([hidden]) { display: flex; align-items: center; gap: .7cqw }
+#sample canvas { width: 6cqw }
+#sample.error { color: #ffab8f }
 
 /* Drugi poziom */
 #vitals, #boss { padding: .68cqw 1cqw .55cqw }
@@ -250,3 +261,66 @@ main:not([data-place="combat"]) :is(#ruins, #vitals, #boss, #fight),
 }
 #procedure.error #guide, #procedure.error #mistakes { color: #ff9479 }
 #procedure.success #guide { color: #7fffdc }
+
+/* Nieskończona noc */
+[data-place="night"] #ruins { filter: hue-rotate(15deg) saturate(1.2) }
+[data-place="night"] #vitals { margin-left: 1cqw }
+[data-place="night"] #fight::before {
+  content: "";
+  margin: 0 1.52cqw;
+  width: .38cqw;
+  height: .38cqw;
+  transform: rotate(45deg);
+  background: #c29860;
+}
+#nightClock { text-align: center; padding: .6cqw 1cqw; color: #ffda8b; white-space: pre-line }
+#nightHint {
+  position: absolute;
+  transform: translate(-50%,-100%);
+  padding: .25cqw .65cqw;
+  background: #08091ceb;
+  border-bottom: .28cqw solid;
+  font-size: 1.78cqw;
+  white-space: nowrap;
+}
+#gifts:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: radial-gradient(ellipse,#191339bd,#040619ed);
+  text-shadow: 0 .24cqw #070718;
+}
+#cleared { font-size: 1.9cqw; color: #79ffe4; letter-spacing: .3cqw }
+#pickTitle { font-size: 5.2cqw; margin: .45cqw 0 2cqw }
+#cards { display: flex; gap: 2.2cqw }
+.gift {
+  width: 24cqw;
+  height: 31cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.55cqw 1.3cqw;
+  border-color: var(--tint);
+  background: linear-gradient(#212443,#0b1021);
+  font-size: 1.92cqw;
+  line-height: 1.05;
+  transition: transform .12s;
+}
+.gift:is(:focus-visible,:hover) { transform: translateY(-.55cqw); outline-color: var(--tint) }
+.gift canvas {
+  width: 8cqw;
+  margin-bottom: .85cqw;
+  filter: drop-shadow(0 0 1.15cqw var(--tint));
+}
+.gift strong { font-size: 2.57cqw; font-weight: normal; color: var(--tint); margin-bottom: .7cqw }
+.gift small { margin: auto 0 .9cqw; letter-spacing: .14cqw; color: var(--tint); font-size: 1.6cqw }
+.gift kbd:last-child { margin: 0 }
+#report { margin: .7cqw 0 1.5cqw }
+#report div { display: flex; justify-content: space-between; line-height: 1.16 }
+#report b { font-weight: normal; color: #ffdb91 }
+#report .total { border-top: var(--px) solid #ba8c58; margin-top: .6cqw; padding-top: .6cqw; font-size: 2.5cqw }
+#report .best { color: #78ffdb; justify-content: center; margin-bottom: .65cqw }
+[data-place="night"] .dialog { width: 47cqw; padding: 1.7cqw 2.4cqw }
+[data-place="night"] #description { font-size: 1.93cqw }

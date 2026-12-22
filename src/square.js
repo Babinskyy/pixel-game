@@ -8,8 +8,87 @@ const Square = (() => {
     m:"#545471", M:"#9a9bb5", w:"#eee3d0", a:"#fff6e3", t:"#82f8dc",
     g:"#194247", G:"#24665a", l:"#56a668", r:"#87353d", R:"#d95445",
     d:"#1d2955", B:"#334e92", L:"#648fdc", c:"#a6dbff",
+    p:"#af6ac5", P:"#ffb7ef", v:"#5a386f", f:"#b7e364",
   };
   const sprites = {
+    warden: `
+........XXXXXX
+.....XXXwwMMMXXX
+....XwwwwMMMMmmmX
+...XwMMMmMMmmkmkX
+...XwMMmmkmkkkmmX
+..XwMmmkkSSskskkmX
+..XMmksSWWWWssskmX
+..XmmSWWSWWWWSsmmX
+..XmSbbbsWWWbbbsMX
+..XMsWWWWWWSWWssMX
+..XsSWXXWWWsXXSssX
+..XMsSXXWWWSXXsMmX
+..XmMSSWWsWSSsMmX
+...XwMMMMMMMMMMmX
+...XmMMmbbbmMMmmX
+..XrrmMMMMMMMmmrrX
+.XRRrrmmMMMmmrrRRrX
+XwwMMrRrmmmrrRRMMwmX
+XMMmmXrrRyYyrrXmmmMX
+XmmmkXMMmytymMXkkmmX
+.XkkXwMMMmyMMMmkXkX
+.XmmXMMmmmmmmmmbXmX
+.XkmXmmMMMMmmmbmXkX
+.XbbXbbbbbyYYybbXbX
+.XbhXhhhhhyYyhhhXbX
+..XXrXmmMMMMmmXrrX
+..XRrXmmmmmmmmXrrX
+..XRrXmmkkkkmmXrrX
+.XRrrXkkXXXXkkXrrrX
+.XRrXmmmX..XmmmXrrX
+XRrrXbkkX..XmkbXrrX
+XrrrXbkkX..XkkbXrrX
+XrXrXhbbX..XbbhXrXX
+XX.XXbbbX..XbbbXX
+....XhbbX..XbhbX
+...XhbbbX..XbbbhX
+...XbbbkX..XkbbbX
+...XXXXXX..XXXXXX`,
+    herbalist: `
+.......XXXXXX
+.....XXyYyyHHXX
+....XYyyHyHHHhhX
+...XYYyHHHHHhhhbX
+...XlGGGlGGGgffpX
+..XyYyyHHHhhlPPYpX
+.XYYyyyyyyyHHlPphhX
+XyyyyHHHHHHHHHHhhhhX
+.XXbhhhbbbbbbbbbbXX
+..XhHhhsWWWWWshhhX
+..XHhhsWWWWWWWhhbX
+..XhhsWhhWWWhhWbhX
+..XhhWWWWWWWWWWbhX
+..XhbWWXkWWWXkWbhX
+..XhbsWXXWWWXXWbhX
+..XhhbSSWWWWWSsbhX
+..XHhbsWWWsWWsbhhX
+..XyhGgbSSSSbgGhbX
+.XHhGlfflGGlflGGhX
+.XyhGGlGGyYGGGgGhX
+.XhbgggGGyyGggghbX
+.XwwXpaaawwaapXwwX
+.XawXvpawwwapvXwaX
+.XwwXvvpwwapvvXwwX
+.XMwXhhhyYyhhhXwMX
+.XssXbbbyyybbbXssX
+..XXGllGpppvGGlXX
+...XlGlGpppvGlGGX
+..XlGGlGpppvGlGGgX
+..XlGGlGpppvGlGGgX
+.XflGGlGpppvGlGGggX
+.XGlfGlGvPvPGlGflgX
+.XggGggGvvvvGggGggX
+..XXXXXXbbbbXXXXX
+....XhbX....XhbX
+....XhbX....XhbX
+...XyhhbX..XyhhbX
+...XXXXXX..XXXXXX`,
     healer: `
 .......XXXXXX
 .....XXttllllXX
@@ -161,6 +240,18 @@ XcwwMmX
       }
     }
     pixels(c,colors,-10,bob-rows.length-(npc.walk ? 4 : 0),rows.join("\n"));
+    if (npc.sprite==="warden") {
+      box(c,colors.X,-11,-19,4,18);
+      box(c,colors.M,-10,-19,1,16);
+      box(c,colors.c,-9,-19,1,17);
+      pixels(c,colors,-15,-24+bob,`
+.....XyX
+.....XbX
+..XX.XbX.XX
+..XyyyyyyyX
+...XXytyXX
+....XMcX`);
+    }
     if (npc.sprite==="baker") {
       pixels(c,colors,-11,-16+bob,`
 ....XXXXXX
@@ -171,6 +262,21 @@ XHHyyyyyyyHHhX
 .XhhHHHHHHhhX
 ..XSSsbbbbXX
 ...XXX`);
+    }
+    if (npc.sprite==="herbalist") {
+      pixels(c,colors,-16,-20+bob,`
+.........ff
+..PP...lfG...l
+.PYYp.XhhX..lf
+..ppglX..XPlG
+.flGGGX.PYyp
+..lGlSsSlpplG
+XyyyyyyyyyyyyX
+XhhHhhHhhHhhhX
+.XyHyyHyyHyhX
+.XHyyHyyHyyhX
+..XhhhhhhhhX
+...XXXXXXXX`);
     }
     if (npc.sprite==="healer") {
       glow(c,-7,-13,15,"#10ebcd",.46);

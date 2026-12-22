@@ -265,5 +265,115 @@ XvXvXX.................XXvXvX`);
     attack(c,state,won);
   }
 
-  return { render, beast };
+  const leaves = {
+    X:"#0b1c29", g:"#145444", G:"#258550", l:"#70ce57", L:"#c8f374",
+  };
+  const broadLeaves = `
+..XXXXX...........XXXXX
+.XLLllGX.........XlLLLGX
+.XllLllGX.......XllLllGX
+.XGlGLllGX.....XllLlGlGX
+.XGllGLlGX.....XlLGlllGX
+..XGGlGLGX.....XLGllGGX
+...XgGGGLGX...XLGGGggX
+....XXXgglGX.XlggXXX
+.XXXXXX..XlGGlX..XXXXXX
+XLLllllXX.XGlX.XXllllLLX
+XGGlGllLGlXGlXlGLllGlGGX
+.XGGllllGLllllLGllllGGX
+..XXgGGGggXGGXggGGGgXX
+....XXXXX.XggX.XXXXX`;
+  const thinLeaves = `
+......X.........X
+.....XLX.......XLX
+.....XlX.......XlX
+.X...XGlX.....XlGX...X
+.XLX..XlX.....XlX..XLX
+..XlX.XGlX...XlGX.XlX
+..XGlX.XlX...XlX.XlGX
+...XGlXXGlX.XlGXXlGX
+....XGlXXlX.XlXXlGX
+.XXX.XGlXlGXGlXlGX.XXX
+..XLlXXGlXlGlXlGXXlLX
+...XGlllGGlGlGGlllGX
+.....XXggGGlGGggXX
+.......XXXgggXXX`;
+  const flowers = {
+    gold: {
+      color:"#ffc337", colors:{X:"#60212b",L:"#fffac0",l:"#ffdb40",g:"#f79613",G:"#a64515"},
+      heads:[[0,-26]], radius:6, shape:`
+.....XXX
+..XX.XLX.XX
+.XLLXLlLXLLX
+.XLlllLlllLX
+..XllgggllX
+XXllgGGGgllXX
+XLllgGGGglllX
+XXllgGGGgllXX
+..XllgggllX
+.XllglllgllX
+.XlgXlllXglX
+..XX.XgX.XX
+.....XXX`,
+    },
+    blue: {
+      color:"#55bcff", colors:{X:"#222664",L:"#e4ffff",l:"#59e7ff",g:"#3983ef",G:"#4352c7"},
+      heads:[[-6,-23],[5,-28]], radius:4, shape:`
+...XXX
+..XllgX
+.XLllggX
+.XLllgGX
+.XlllggX
+XLllggggX
+XLlLgglgX
+XlXllgXlX
+.X.XgX.X
+....X`,
+    },
+    pink: {
+      color:"#ff669f", colors:{X:"#602045",L:"#ffe7f3",l:"#ff7cb2",g:"#e73e83",G:"#ffdf65"},
+      heads:[[-8,-21],[1,-28],[8,-20]], radius:4, shape:`
+...XXX
+..XLllX
+XXLlllXXX
+XLllGgllX
+XllGGGllX
+.XglGggX
+.XllgllX
+.XlgXglX
+..XX.XX`,
+    },
+  };
+
+  function plant(c,p,t,selected) {
+    const {color,colors,heads,shape,radius} = flowers[p.flower];
+    const sway = Math.round(Math.sin(t*2+p.x));
+    c.save();
+    c.translate(p.x,p.y);
+    shadow(c,0,0,14,4);
+    glow(c,0,-18,27,color,selected ? .6 : .24);
+    for (const [x,y] of heads) {
+      line(c,leaves.X,-1,-1,x+sway-1,y,3);
+      line(c,leaves.l,0,-1,x+sway,y);
+    }
+    pixels(c,leaves,-12,-14,p.broad ? broadLeaves : thinLeaves);
+    for (const [x,y] of heads) pixels(c,colors,x+sway-radius,y-radius,shape);
+    c.restore();
+  }
+
+  function renderHerbs(c,state) {
+    c.clearRect(0,0,640,360);
+    forest(c,state,.16);
+    const {plants,player,near,time} = state;
+    for (const p of plants) if (p.y<=player.y) plant(c,p,time,p===near);
+    Art.hero(c,player,time,false);
+    for (const p of plants) if (p.y>player.y) plant(c,p,time,p===near);
+  }
+
+  function specimen(c,p) {
+    c.clearRect(0,0,32,36);
+    plant(c,{...p,x:16,y:34},0,false);
+  }
+
+  return { render, beast, renderHerbs, specimen };
 })();

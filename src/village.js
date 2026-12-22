@@ -23,7 +23,21 @@ const Village = (() => {
       declined: "Zajmę się nimi. Wróć, jeśli możesz.",
       thanks: "Obaj są już bezpieczni. Dziękuję za pomoc!",
     },
+    {
+      name: "Elara", role: "Zielarka", sprite: "herbalist", x: 1015, y: 318,
+      mission: "herbs", title: "Zielnik Elary",
+      request: "W lesie zakwitły trzy zioła, których brakuje w moim zielniku. Zbierzesz je dla mnie? Przyjrzyj się też liściom. Same kwiaty mogą cię zmylić.",
+      declined: "Zaczekam tu z koszykiem.",
+      thanks: "Dziękuję! Teraz mogę zasuszyć zioła i wkleić je do zielnika.",
+    },
   ];
+
+  const gared = {
+    name: "Gared", role: "Ostatni strażnik", sprite: "warden", x: 900, y: 423,
+    mission: "night", title: "Nieskończona noc",
+    request: "Z mojej osady zostały ruiny. Tamtej nocy słońce nie wzeszło. Walczyliśmy godzinami, ale one wciąż wychodziły spod ziemi. Jeśli naprawdę jesteś tak dobry, jak mówią… pokaż mi, jak długo zdołasz przetrwać.",
+    declined: "Zostanę przy fontannie. Wróć, gdy będziesz gotów.",
+  };
 
   const width = 1672, height = 941;
   const outdoors = {width:720, height:405};
@@ -115,7 +129,7 @@ const Village = (() => {
       local("Malina",0,"W młynie przy wodospadzie mielą już żyto.",[[379,294],[345,304],[264,324]]),
       local("Bruno",1,"W gospodzie na południu czeka gorąca zupa.",[[1415,576],[1540,576],[1540,599]]),
       local("Iwo",2,"Najlepsze jabłka kupisz pod pasiastym dachem.",[[169,578],[263,578],[88,578]]),
-      local("Pola",3,"Hertma zbiera zioła na północ od rynku.",[[1340,302],[1250,302],[1077,302]]),
+      local("Pola",3,"Elara czeka na północny wschód od fontanny.",[[1340,302],[1250,302],[1077,302]]),
       local("Tola",0,"Ktoś znowu otworzył boksy w stajni!",[[1080,892],[825,892],[825,725]]),
     ];
     const state = {
@@ -229,10 +243,15 @@ const Village = (() => {
   }
 
   function complete(state,mission) {
-    state.completed.add(mission);
     if (state.near?.mission === mission) {
-      state.reply = state.near.thanks;
+      state.reply = state.near.thanks || "";
       state.replyUntil = state.time+3;
+    }
+    if (state.completed.has(mission) || !residents.some(n=>n.mission===mission)) return;
+    state.completed.add(mission);
+    if (state.completed.size===residents.length) {
+      const {x,y}=gared;
+      state.people.push(walker(gared.sprite,16,[[x,y],[x+17,y],[x-8,y]],gared));
     }
   }
 

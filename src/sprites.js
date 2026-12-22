@@ -210,15 +210,19 @@ XmmDDddXXXdddXdDmDDdddXX
     [[-4,-6],[-4,6],null,[-4,0],[4,-6],[4,6],[-4,0]],
   ];
 
+  function monolithBase(c, color, power) {
+    shadow(c, 0, 0, 20, 6);
+    glow(c, 0, -9, 39, color, power * .46);
+    pixels(c, rock, -12, -30, monolith);
+    c.translate(-1, -17);
+  }
+
   function stone(c, s, i, state) {
     const fixed = state.fixed[i], near = state.near === i;
     const t = state.time, power = fixed ? 1 : near ? .45 + state.progress * .55 : .22 + .09 * Math.sin(t * 3 + i);
     c.save();
     c.translate(s.x, s.y);
-    shadow(c, 0, 0, 20, 6);
-    glow(c, 0, -9, 39, "#0cdac0", power * .46);
-    pixels(c, rock, -12, -30, monolith);
-    c.translate(-1, -17);
+    monolithBase(c, "#0cdac0", power);
     const shape = runes[i];
     for (let k = 1; k < shape.length; k++) {
       if (!shape[k] || !shape[k-1]) continue;
@@ -304,5 +308,5 @@ XwyX...XybX
 ...........bb`);
   }
 
-  return { box, line, glow, shadow, hero, stone, icons, pixels };
+  return { box, line, glow, shadow, hero, stone, monolithBase, icons, pixels };
 })();

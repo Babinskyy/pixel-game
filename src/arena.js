@@ -63,8 +63,8 @@ const Arena = (() => {
   }
 
   function blade(c,p) {
-    const elapsed = Combat.swingCooldown-p.swing;
-    const swinging = elapsed < Combat.swingTime;
+    const elapsed = (p.swingDuration || Combat.swingCooldown)-p.swing;
+    const swinging = p.swing > 0 && elapsed < Combat.swingTime;
     const side = p.facing === "right" ? 1 : -1;
     const progress = elapsed/Combat.swingTime;
     const angle = swinging ? p.aim+side*(progress-.5)*3 : side === 1 ? -.78 : Math.PI+.78;
@@ -169,5 +169,5 @@ const Arena = (() => {
     }
   }
 
-  return { render };
+  return { render, hero, warning, sparks };
 })();

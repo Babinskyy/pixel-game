@@ -16,11 +16,20 @@ Turkusowa strzałka wskazuje drzwi. Podejdź do schodów i naciśnij **E**, żeb
 
 ### Zadania mieszkańców
 
-Podejdź do mieszkańca z wykrzyknikiem i naciśnij **E**. Pistores czeka przy piekarni na zachodzie i potrzebuje pomocy w ochronie chaty. Mira pełni wartę przy strażnicy na wschodzie i poprosi o pokonanie demona. Hertmę znajdziesz przed lecznicą na północ od fontanny. Szuka pomocy w szpitalu. Wszystkie trzy zadania są dostępne od początku.
+Podejdź do mieszkańca z wykrzyknikiem i naciśnij **E**. Wszystkie cztery zadania są dostępne od początku.
+
+| Mieszkaniec | Gdzie szukać | Zadanie |
+| --- | --- | --- |
+| Pistores, piekarz | Przy piekarni na zachodzie | Ochrona chaty przed zmrokiem |
+| Mira, strażniczka | Przy strażnicy na wschodzie | Pokonanie demona w ruinach |
+| Hertma, lekarka | Przed lecznicą na północ od fontanny | Pomoc rannym w szpitalu |
+| Elara, zielarka | Na północny wschód od fontanny | Poszukiwanie i rozpoznawanie roślin w lesie |
 
 W rozmowie kliknij odpowiedź albo wybierz ją strzałkami i zatwierdź Enterem. Przyjęcie zadania przenosi bohatera na miejsce. Po odmowie możesz wrócić do rozmowy w każdej chwili.
 
 Po zakończeniu misji lub z menu pauzy możesz wrócić na rynek. Turkusowy znacznik nad mieszkańcem oznacza ukończone zadanie. Możesz je powtórzyć w kolejnej rozmowie. Gra pamięta postęp do odświeżenia strony.
+
+Gdy ukończysz wszystkie cztery zadania w dowolnej kolejności, przy fontannie pojawi się **Gared**, ostatni strażnik zrujnowanej osady. Zaprosi cię do próby [Nieskończona noc](#nieskończona-noc).
 
 ## Pierwsza noc
 
@@ -54,14 +63,45 @@ Podejdź do Hertmy, porozmawiaj z nią i przyjmij zadanie albo otwórz [szpital]
 
 Trzeci błąd lub upływ czasu przerywa bieżący etap. Wybierz **Powtórz etap**, by spróbować ponownie bez utraty wcześniejszych wyników. Powrót na rynek przed zakończeniem dyżuru oznacza, że przy ponownym przyjęciu zadania zaczniesz od pierwszego etapu.
 
+## Zielnik Elary
+
+Porozmawiaj z Elarą w słomkowym kapeluszu albo otwórz [leśną polanę](index.html#ziola). Odszukaj kolejno złotnicę, modry dzwonek i różankę. Opis szukanej rośliny znajdziesz u góry ekranu. Podejdź do kępy, żeby zobaczyć ją w powiększeniu. Porównaj kwiaty i kształt liści, a potem naciśnij **E**, żeby zebrać zioło.
+
+Masz tyle czasu, ile potrzebujesz. Po pomyłce zobaczysz wskazówkę i zachowasz dotychczasowe zbiory. Przy każdym rozpoczęciu zadania rośliny zmieniają miejsca.
+
+## Nieskończona noc
+
+Gared czeka na południowy wschód od fontanny. Po przyjęciu zadania trafisz na opuszczoną leśną polanę. Pierwsze dwa Pełzacze ruszą w twoją stronę od razu. Przytrzymaj **spację**, żeby ciąć w kierunku najbliższego demona. Klawiszem **Shift** unikaj szarż, kul ognia i uderzeń w czerwonych polach.
+
+Co piątą falę staniesz do walki z bossem. Po jego ataku masz chwilę na zadanie podwójnych obrażeń. W dziesiątej fali pojawi się elitarny Kolos, a w piętnastej zmierzysz się z dwoma bossami naraz. Późniejsze fale powstają losowo i nie mają końca.
+
+Po każdej fali wybierz jeden z trzech darów. Kliknij kartę albo naciśnij **1**, **2** lub **3**. Możesz łączyć dary i zdobywać kolejne poziomy tych samych ulepszeń. Listę swoich darów znajdziesz w menu pauzy. Po wyborze masz **10 sekund** na zmianę pozycji. **Enter** przywoła kolejną falę wcześniej.
+
+![Wybór daru po fali demonów](assets/dary.png)
+
+Podczas walki przytrzymaj **E** przy kamieniu przez 0,8 sekundy. Trafienie przerywa aktywację. Kamień odnawia się przez 18 sekund.
+
+| Znak | Działanie |
+| --- | --- |
+| Ogień | Podpala pobliskie demony na 5 sekund. |
+| Lód | Zamraża demony na 3 sekundy. |
+| Życie | Przywraca jedno serce. |
+| Burza | Razi piorunami do czterech losowych wrogów. |
+| Ochrona | Przez 6 sekund chroni cię w złotym kręgu. |
+
+Od szóstej fali mogą wystąpić losowe wydarzenia. Krwawy księżyc przyspiesza demony, mgła i zaćmienie ograniczają widoczność, a trzęsienie ziemi otwiera szczeliny. Podczas roju pojawiają się dodatkowe Pełzacze. Zbieraj odłamki z deszczu gwiazd, żeby odzyskać zdrowie i porazić wrogów.
+
+Po śmierci zobaczysz statystyki i wynik. Czas przetrwania obejmuje samą walkę. Gra przyznaje po 500 punktów za ukończoną falę i za pokonanego bossa, 50 za każdego demona, 5 za punkt obrażeń i 75 za aktywację znaku. Najlepszy wynik zostaje w tej przeglądarce, jeśli pozwala ona na zapis lokalny. Każda nowa próba zaczyna się od pierwszej fali bez darów.
+
 ## Sterowanie
 
 | Klawisze | Działanie |
 | --- | --- |
 | WASD lub strzałki | Ruch |
-| E | Rozmowa, wejście do budynku lub wyjście na ulicę. Przytrzymaj przy kamieniu, żeby aktywować znak |
+| E | Rozmowa, zbieranie ziół, wejście do budynku lub wyjście na ulicę. Przytrzymaj przy kamieniu, żeby aktywować znak |
 | A / D lub strzałki w lewo i w prawo | Wybór odpowiedzi |
-| Enter | Zatwierdzenie odpowiedzi |
+| Enter | Zatwierdzenie odpowiedzi lub skrócenie przerwy między falami |
+| 1, 2, 3 | Wybór daru lub fiolki w szpitalu |
 | Spacja | Cios runicznym ostrzem. Przytrzymaj, żeby powtarzać ciosy |
 | Shift | Unik w kierunku ruchu. Bez kierunku bohater odskoczy w bok przed szarżą lub w tył przed uderzeniem |
 | Esc | Zakończenie rozmowy bez przyjęcia zadania, pauza lub wznowienie |
@@ -72,8 +112,10 @@ Utrata aktywności okna wstrzymuje rozgrywkę. W menu pauzy podczas misji możes
 ## Pliki projektu
 
 - `src/village.js` opisuje ulice, wnętrza, kamerę, trasy mieszkańców, rozmowy i powiązania z zadaniami. `src/square.js` rysuje bieżący widok wioski, postacie i znaczniki. `src/village-art.js` zawiera animacje przechodniów, latarni, dymu i fontanny.
-- `src/quest.js` zawiera reguły, pozycje kamieni, kolizje i czas na wykonanie zadania.
+- `src/clearing.js` obsługuje ruch i kolizje na polanie. `src/quest.js` zawiera reguły naprawiania znaków, pozycje kamieni i czas na wykonanie zadania.
+- `src/herbs.js` rozmieszcza rośliny i sprawdza zbiory. `src/scene.js` rysuje zioła na polanie i w powiększeniu.
 - `src/combat.js` obsługuje ruch na arenie, ataki, uniki i obrażenia. `src/arena.js` rysuje pojedynek i ostrzeżenia.
+- `src/night.js` obsługuje fale, zachowanie demonów, dary, kamienie, wydarzenia i rekord. `src/night-art.js` rysuje walkę, a `src/night-ui.js` wyświetla stan próby, karty darów i podsumowanie.
 - `src/hospital.js` zawiera reguły i czas trzech minigier. `src/infirmary.js` rysuje dłonie, narzędzia i efekty zabiegów.
 - `src/sprites.js` i `src/scene.js` rysują postacie, kamienie, światła i animację bariery na płótnie gry.
 - `src/main.js` obsługuje sterowanie, interfejs i pętlę gry.
@@ -85,4 +127,4 @@ Utrata aktywności okna wstrzymuje rozgrywkę. W menu pauzy podczas misji możes
 - Widoki [stołu zabiegowego](assets/szpital.png) i [stanowiska do przygotowania odtrutki](assets/odtrutka.png) powstały we wbudowanym ImageGen. [Treść obu poleceń](assets/szpital.md) opisuje sceny w szpitalu.
 - Krój Jersey 10 z pakietu `@fontsource/jersey-10` 5.3.1 jest dołączony z [licencją SIL OFL](assets/jersey-LICENSE.txt).
 
-Testy logiki wioski i trzech misji uruchomisz poleceniem `node --test` w Node.js 20 lub nowszym.
+Testy logiki wioski i pięciu misji uruchomisz poleceniem `node --test` w Node.js 20 lub nowszym.

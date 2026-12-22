@@ -1,6 +1,7 @@
 "use strict";
 
 const Quest = (() => {
+  const clearing = typeof module !== "undefined" ? require("./clearing.js") : Clearing;
   const duration = 35;
   const repairTime = 1.15;
   const ring = { x: 320, y: 218, rx: 200, ry: 84 };
@@ -28,24 +29,9 @@ const Quest = (() => {
     };
   }
 
-  function canWalk(x, y) {
-    // The top edge follows the fence and the cottage steps.
-    if (y < 139 || ((x - 320) / 265) ** 2 + ((y - 217) / 102) ** 2 > 1) return false;
-    return stones.every(s => ((x - s.x) / 19) ** 2 + ((y - s.y) / 12) ** 2 >= 1);
-  }
-
   function nearest(state) {
     const { x, y } = state.player;
     return stones.findIndex((s, i) => !state.fixed[i] && Math.hypot(s.x - x, (s.y - y) * 1.2) <= 43);
-  }
-
-  function move(p, dx, dy, dt) {
-    const speed = 83 * dt / Math.hypot(dx, dy);
-    p.facing = dx ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
-    const { x, y } = p;
-    if (canWalk(x + dx * speed, y)) p.x += dx * speed;
-    if (canWalk(p.x, y + dy * speed)) p.y += dy * speed;
-    p.walk = x === p.x && y === p.y ? 0 : p.walk + dt;
   }
 
   function night(state) {
@@ -81,8 +67,7 @@ const Quest = (() => {
       night(state);
       return "night";
     }
-    if (dx || dy) move(p, dx, dy, dt);
-    else p.walk = 0;
+    clearing.move(p, dx, dy, dt, stones);
 
     const i = nearest(state);
     if (i !== state.near) state.rejectedAt = null;

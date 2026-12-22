@@ -169,7 +169,7 @@ const Combat = (() => {
     return cues;
   }
 
-  return { create, step, furious, hearts, bossHealth, reach, slamRadius, rushRadius,
+  return { create, step, bound, move, furious, hearts, bossHealth, reach, slamRadius, rushRadius,
     rollTime, rollCooldown, swingTime, swingCooldown };
 })();
 

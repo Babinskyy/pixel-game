@@ -20,13 +20,21 @@
       create: Combat.create, render: Arena.render,
       label: "Kamienny krąg. Pokonaj demona runicznym ostrzem.",
     },
+    night: {
+      create: () => Night.create(), render: NightArt.render,
+      label: "Nieskończona noc. Przetrwaj fale demonów i aktywuj kamienie klawiszem E.",
+    },
     hospital: {
       create: Hospital.create, render: Infirmary.render,
       label: "Szpital. Pomóż Hertmie w trzech zabiegach.",
     },
+    herbs: {
+      create: Herbs.create, render: Scene.renderHerbs,
+      label: "Leśna polana. Rozpoznaj i zbierz trzy zioła dla Elary.",
+    },
   };
   let state, place;
-  const hearts = Array.from({length:Combat.hearts}, () => $("#hearts").appendChild(document.createElement("span")));
+  const hearts = [];
   let prev = performance.now();
 
   Art.icons($("#book").getContext("2d"), $("#sun").getContext("2d"));
@@ -37,7 +45,8 @@
   }
 
   function missionWon() {
-    if (state.phase !== "end") return false;
+    if (state.phase !== "end" || place==="night") return false;
+    if (place === "herbs") return state.collected === Herbs.targets.length;
     if (place === "hospital") return state.won;
     return place === "combat" ? state.boss.hp === 0 : state.fixed.every(Boolean);
   }
@@ -56,12 +65,28 @@
     $("#resume").hidden = !paused;
     $("#restart").hidden = villageMenu || won;
     $("#home").hidden = villageMenu;
+    $("#report").hidden = true;
     if (villageMenu) {
       $("#chapter").textContent = "ZIELONE KRAINY";
       $("#heading").textContent = "Pauza";
       $("#description").textContent = village.room
         ? "Podejdź do schodów na dole i naciśnij E, żeby wyjść na zewnątrz."
-        : "Naciśnij E, żeby porozmawiać lub wejść do budynku. Zadań szukaj przy piekarni na zachodzie, lecznicy na północy i strażnicy na wschodzie.";
+        : "Naciśnij E, żeby porozmawiać lub wejść do budynku. Zadań szukaj przy piekarni, lecznicy i strażnicy. Elara czeka na północny wschód od fontanny.";
+    } else if (place === "night") {
+      $("#chapter").textContent = "NIESKOŃCZONA NOC";
+      $("#heading").textContent = paused ? "Pauza" : "Poległeś • Fala "+state.wave;
+      const gifts = Object.entries(state.levels).map(([id,n])=>Night.gifts[id][0]+" ×"+n);
+      $("#description").textContent = paused
+        ? "Przytrzymaj spację, by atakować. Shift pozwala wykonać unik. Podczas walki przytrzymaj E przy kamieniu. Trafienie przerywa aktywację. "+
+          (gifts.length ? "Twoje dary to "+gifts.join(", ")+". " : "")+"Powrót do wioski zakończy próbę."
+        : "";
+      if (!paused) NightUI.summary(state);
+    } else if (place === "herbs") {
+      $("#chapter").textContent = "ZIELNIK ELARY";
+      $("#heading").textContent = paused ? "Pauza" : "Zielnik uzupełniony";
+      $("#description").textContent = paused
+        ? "Porównaj kwiaty i liście z opisem Elary. Podejdź do rośliny, żeby obejrzeć ją z bliska. Naciśnij E, żeby ją zebrać."
+        : "W koszyku leżą złotnica, modry dzwonek i różanka. Elara czeka na rynku z otwartym zielnikiem.";
     } else if (place === "hospital") {
       $("#chapter").textContent = "SZPITAL • NOCNY DYŻUR";
       $("#heading").textContent = paused ? "Pauza" : won ? "Ranni ocaleni" : "Zabieg przerwany";
@@ -89,12 +114,12 @@
         : won ? "Znaki rozbłysły i demon uciekł w las. Pistores i jego dzieci są bezpieczni."
         : "Demon przedarł się przez lukę. Napraw wszystkie pięć znaków przed nocą.";
     }
-    $("#restart").textContent = place==="hospital" ? "Powtórz etap" : paused ? "Powtórz zadanie" : "Spróbuj ponownie";
+    $("#restart").textContent = place==="night" ? "Zagraj ponownie" : place==="hospital" ? "Powtórz etap" : paused ? "Powtórz zadanie" : "Spróbuj ponownie";
     $(paused ? "#resume" : won ? "#home" : "#restart").focus();
   }
 
   function pause() {
-    if (state.phase === "end") return;
+    if (state.phase === "end" || state.phase==="choice") return;
     state.paused = !state.paused;
     if (state.paused) Sound.pause();
     else Sound.start();
@@ -121,10 +146,19 @@
     $("main").dataset.place = place;
     $("main").classList.remove("attack","talking");
     $("#conversation").hidden = $("#greeting").hidden = true;
+    $("#sample").hidden = $("#gifts").hidden = $("#nightHint").hidden = true;
     $("#patient").hidden = $("#alchemy").hidden = true;
     $("#clockLabel").textContent = place==="hospital" ? "Czas" : "Do nocy";
     $("h1").textContent = place === "village" ? "Zielone Krainy" : "Ostatni krąg";
     $("#objective").textContent = place === "village" ? "Zadania mieszkańców" : "Napraw znaki ochronne";
+    if (place === "night") $("h1").textContent = "Nieskończona noc";
+    if (place === "village" && village.completed.size===Village.residents.length) {
+      $("#objective").textContent = "Gared czeka przy fontannie";
+    }
+    if (place === "herbs") {
+      $("h1").textContent = "Zielnik Elary";
+      $("#objective").textContent = "Zebrane zioła";
+    }
     c.canvas.setAttribute("aria-label",places[place].label);
     $("#hint").hidden = $("#signal").hidden = $("#instruction").hidden = true;
     clearInput();
@@ -165,6 +199,17 @@
     start(mission || "village");
   }
 
+  function chooseGift(index) {
+    if (!Night.choose(state,index)) return;
+    $("#gifts").hidden=true;
+    $("#hud").inert=false;
+    clearInput();
+    Sound.start();
+    Sound.cue("accept");
+    prev=performance.now();
+    updateHud();
+  }
+
   function audio() {
     const muted = Sound.toggle();
     const label = muted ? "Włącz dźwięk" : "Wycisz dźwięk";
@@ -182,6 +227,12 @@
   $("#decline").onclick = () => respond(false);
   window.addEventListener("keydown", e => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (state.phase==="choice") {
+      if (e.code==="Space") e.preventDefault();
+      if (!e.repeat && /^(Digit|Numpad)[123]$/.test(e.code)) chooseGift(Number(e.code.at(-1))-1);
+      if (!e.repeat && e.code==="KeyM") audio();
+      return;
+    }
     if (state.phase === "talk") {
       if (e.code === "Escape") respond(false);
       if (!e.repeat && ["ArrowLeft","ArrowRight","KeyA","KeyD"].includes(e.code)) {
@@ -197,15 +248,21 @@
       }
       return;
     }
-    const combatKey = place === "combat" && ["Space","ShiftLeft","ShiftRight"].includes(e.code);
+    const combatKey = (place === "combat" || place==="night") && ["Space","ShiftLeft","ShiftRight"].includes(e.code);
+    if (place==="night" && state.phase==="rest" && !state.paused && e.code==="Enter" && !e.repeat) {
+      pressed.add("Enter");
+      e.preventDefault();
+      return;
+    }
     const hospitalKey = place === "hospital" && (e.code==="Space" || /^(Digit|Numpad)[123]$/.test(e.code));
+    const pickKey = place === "herbs" && e.code === "KeyE";
     if ((combatKey || hospitalKey) && (state.paused || state.phase === "end")) return;
     if (controls.has(e.code) || combatKey || hospitalKey) {
       e.preventDefault();
       if (!state.paused && state.phase !== "end" && !e.repeat) {
         Sound.start();
         keys.add(e.code);
-        if (combatKey || hospitalKey) pressed.add(e.code);
+        if (combatKey || hospitalKey || pickKey) pressed.add(e.code);
       }
     } else if (!e.repeat) {
       if (e.code === "Escape") pause();
@@ -215,7 +272,7 @@
   window.addEventListener("keyup", e => keys.delete(e.code));
   function loseFocus() {
     clearInput();
-    if (!state.paused && ["play","attack","finish","cleared"].includes(state.phase)) pause();
+    if (!state.paused && ["play","attack","finish","cleared","rest"].includes(state.phase)) pause();
   }
   window.addEventListener("blur", loseFocus);
   document.addEventListener("visibilitychange", () => { if (document.hidden) loseFocus() });
@@ -242,9 +299,13 @@
 
   function combatHud() {
     const { player:p, boss:b } = state;
+    const max=p.maxHp || Combat.hearts;
+    while (hearts.length<max) hearts.push($("#hearts").appendChild(document.createElement("span")));
+    while (hearts.length>max) hearts.pop().remove();
     hearts.forEach((heart,i) => heart.classList.toggle("empty",i>=p.hp));
-    $("#hearts").setAttribute("aria-label", "Twoje zdrowie " + p.hp + "/" + Combat.hearts);
+    $("#hearts").setAttribute("aria-label", "Twoje zdrowie " + p.hp + "/" + max);
     $("#roll .meter div").style.transform = "scaleX(" + (1-p.cooldown/Combat.rollCooldown) + ")";
+    if (place==="night") return NightUI.hud(state);
     $("#boss .meter div").style.transform = "scaleX(" + b.hp/Combat.bossHealth + ")";
     $("#boss").classList.toggle("enraged",Combat.furious(b));
     const health = b.hp + "/" + Combat.bossHealth;
@@ -298,9 +359,30 @@
     clockHud(stage.seconds,5);
   }
 
+  function herbsHud() {
+    const {near,player,collected,mistake} = state;
+    const target = Herbs.targets[collected];
+    const score = collected + "/" + Herbs.targets.length;
+    if ($("#score").textContent !== score) {
+      $("#score").textContent = score;
+      $("#species").textContent = target ? "Szukaj • " + target.name : "Koszyk pełny";
+      $("#clue").textContent = target?.clue || "";
+    }
+    const sample = $("#sample");
+    sample.hidden = !near;
+    if (!near) return;
+    Scene.specimen($("#sample canvas").getContext("2d"),near);
+    sample.style.left = Math.max(16,Math.min(84,near.x/6.4)) + "%";
+    sample.style.top = Math.max(108,Math.min(near.y,player.y)-45)/3.6 + "%";
+    sample.classList.toggle("error",!!mistake);
+    const message = mistake || "E • Zbierz";
+    if ($("#sample span").textContent !== message) $("#sample span").textContent = message;
+  }
+
   function updateHud() {
+    if (place === "herbs") return herbsHud();
     if (place === "hospital") return hospitalHud();
-    if (place === "combat") return combatHud();
+    if (place === "combat" || place==="night") return combatHud();
     if (place === "village") {
       const score = state.completed.size + "/" + Village.residents.length;
       if ($("#score").textContent !== score) $("#score").textContent = score;
@@ -325,25 +407,29 @@
   function frame(now) {
     let elapsed = Math.min(.25, (now-prev)/1000);
     prev = now;
-    if (!state.paused && state.phase !== "end") {
+    if (!state.paused && state.phase !== "end" && state.phase!=="choice") {
       const input = {
         dx: held("KeyD","ArrowRight") - held("KeyA","ArrowLeft"),
         dy: held("KeyS","ArrowDown") - held("KeyW","ArrowUp"),
         repair: keys.has("KeyE"),
         attack: keys.has("Space") || pressed.has("Space"),
         dodge: pressed.has("ShiftLeft") || pressed.has("ShiftRight"),
+        skip: pressed.has("Enter"),
       };
       if (place==="hospital") {
         input.space = pressed.has("Space");
         input.vial = [1,2,3].find(n=>pressed.has("Digit"+n) || pressed.has("Numpad"+n));
       }
+      if (place==="herbs") input.pick = pressed.has("KeyE");
       while (elapsed>0) {
         const dt = Math.min(elapsed, 1/60);
         if (place === "village") {
           Village.step(state,input,dt);
-        } else if (place === "combat") {
-          Combat.step(state,input,dt).forEach(Sound.cue);
+        } else if (place === "combat" || place==="night") {
+          const fight = place==="night" ? Night : Combat;
+          fight.step(state,input,dt).forEach(Sound.cue);
           input.dodge = false;
+          input.skip = false;
           pressed.clear();
         } else if (place === "hospital") {
           const event = Hospital.step(state,input,dt);
@@ -352,13 +438,19 @@
           input.vial = undefined;
           pressed.clear();
         } else {
-          const event = Quest.step(state,input,dt);
+          const event = place === "herbs" ? Herbs.step(state,input,dt) : Quest.step(state,input,dt);
           if (event) Sound.cue(event);
+          input.pick = false;
+          pressed.clear();
         }
         elapsed -= dt;
       }
       places[place].render(c,state);
       updateHud();
+      if (state.phase==="choice") {
+        clearInput();
+        NightUI.offer(state,chooseGift);
+      }
       if (state.phase === "end") {
         if (missionWon()) Village.complete(village,place);
         modal();
@@ -366,7 +458,7 @@
     }
     requestAnimationFrame(frame);
   }
-  const shortcuts = { "#walka":"combat", "#znaki":"runes", "#szpital":"hospital" };
+  const shortcuts = { "#walka":"combat", "#znaki":"runes", "#szpital":"hospital", "#ziola":"herbs" };
   const openLevel = () => start(shortcuts[location.hash] || "village");
   window.addEventListener("hashchange",openLevel);
   openLevel();
