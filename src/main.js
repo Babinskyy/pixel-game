@@ -249,7 +249,8 @@
       h1: "Nocny dyżur",
       "#objective": stage.title,
       "#score": (s.stage+1)+"/"+Hospital.stages.length,
-      "#mistakes": "Błędy " + s.errors + "/" + Hospital.maxErrors,
+      "#mistakes": s.phase==="ready" ? "Start za " + Math.ceil(s.countdown) + " s"
+        : "Błędy " + s.errors + "/" + Hospital.maxErrors,
       "#guide": Hospital.hint(s),
     };
     for (const [selector,text] of Object.entries(updates)) {
@@ -263,7 +264,7 @@
       "<kbd>A</kbd><kbd>D</kbd> Ruch<i></i><kbd>E</kbd> Przytrzymaj",
       "<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Wybierz fiolkę",
     ];
-    const controls = s.phase==="ready" ? "<kbd>Spacja</kbd> Rozpocznij etap" : keyHints[s.stage];
+    const controls = keyHints[s.stage];
     if ($("#medicalKeys").innerHTML!==controls) $("#medicalKeys").innerHTML = controls;
     clockHud(stage.seconds,5);
   }

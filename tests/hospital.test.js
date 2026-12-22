@@ -6,7 +6,7 @@ const Hospital = require("../src/hospital.js");
 
 const dt = 1/60;
 const tap = (s,input) => Hospital.step(s,input,dt);
-const start = s => tap(s,{space:true});
+const start = s => assert.deepEqual(play(s,3),["talk"]);
 
 function play(s,seconds,input={}) {
   const events = [];
@@ -17,12 +17,26 @@ function play(s,seconds,input={}) {
   return events;
 }
 
-test("Każdy zabieg czeka na start, zamarza na pauzie i przegrywa po upływie czasu", () => {
+test("Pauza zatrzymuje odliczanie, a spacja go nie skraca", () => {
+  const s = Hospital.create();
+  play(s,1,{space:true});
+  assert.equal(s.phase,"ready");
+  s.paused = true;
+  const before = structuredClone(s);
+  play(s,4);
+  assert.deepEqual(s,before);
+  s.paused = false;
+  assert.deepEqual(play(s,2),["talk"]);
+  assert.equal(s.phase,"play");
+  assert.equal(s.errors,0);
+});
+
+test("Każdy zabieg startuje sam z pełnym limitem czasu, zamarza na pauzie i przegrywa po upływie czasu", () => {
   for (let stage=0;stage<3;stage++) {
     const s = Hospital.create(stage);
-    play(s,30);
-    assert.equal(s.left,Hospital.stages[stage].seconds);
     start(s);
+    assert.equal(s.phase,"play");
+    assert.equal(s.left,Hospital.stages[stage].seconds);
     play(s,1);
     s.paused = true;
     const before = structuredClone(s);
@@ -43,7 +57,7 @@ test("Trzy chybione próby założenia szyny kończą zabieg", () => {
   start(s);
   for (let i=1;i<=3;i++) {
     while (s.flash || Math.abs(s.cursor-Hospital.target(s))<30) tap(s,{});
-    assert.equal(start(s),i===3 ? "loss" : "reject");
+    assert.equal(tap(s,{space:true}),i===3 ? "loss" : "reject");
     assert.equal(s.errors,i);
   }
   assert.equal(s.placed,0);
@@ -68,6 +82,8 @@ test("Przy wyjmowaniu kła puszczenie E przerywa ryzyko, szarpanie kończy prób
   assert.equal(retry.phase,"ready");
   assert.equal(retry.pull,0);
   assert.equal(retry.errors,0);
+  start(retry);
+  assert.equal(retry.phase,"play");
 });
 
 test("Zła fiolka ponownie pokazuje tę samą serię, trzecia pomyłka kończy próbę", () => {
@@ -95,7 +111,7 @@ test("Cały dyżur wymaga szyny, trzech opasek, wyjęcia kła, oczyszczenia i dw
   }
   assert.equal(s.placed,4);
   assert.equal(s.phase,"cleared");
-  play(s,2);
+  play(s,1.5);
   assert.equal(s.stage,1);
   assert.equal(s.won,false);
   start(s);
@@ -109,7 +125,7 @@ test("Cały dyżur wymaga szyny, trzech opasek, wyjęcia kła, oczyszczenia i dw
     play(s,.7,{repair:true});
   }
   assert.deepEqual(s.clean,[1,1,1]);
-  play(s,2);
+  play(s,1.5);
   assert.equal(s.stage,2);
   assert.equal(s.won,false);
   start(s);

@@ -32,7 +32,7 @@ Po ataku demon na chwilę traci siły. Gdy zobaczysz **Obrażenia x2**, podejdź
 
 ## Nocny dyżur
 
-Podejdź do Hertmy, porozmawiaj z nią i przyjmij zadanie albo otwórz [szpital](index.html#szpital) bezpośrednio. Widzisz stół zabiegowy oczami bohatera. Przeczytaj wskazówkę i naciśnij **spację**, żeby uruchomić zegar każdego etapu.
+Podejdź do Hertmy, porozmawiaj z nią i przyjmij zadanie albo otwórz [szpital](index.html#szpital) bezpośrednio. Widzisz stół zabiegowy oczami bohatera. Każdy etap zaczyna się automatycznie po trzech sekundach na przeczytanie wskazówki. Dopiero wtedy rusza zegar zabiegu.
 
 ![Widok z pierwszej osoby podczas usztywniania ręki](assets/dyzur.png)
 

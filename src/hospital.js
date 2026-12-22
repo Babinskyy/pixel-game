@@ -15,7 +15,7 @@ const Hospital = (() => {
 
   function create(stage = 0) {
     return {
-      stage, phase:"ready", time:0, paused:false, won:false,
+      stage, phase:"ready", countdown:3, time:0, paused:false, won:false,
       left:stages[stage].seconds, errors:0, flash:0, finish:0,
       placed:0, cursor:stage===0 ? 135 : 305, direction:1,
       pull:0, danger:0, clean:spots.map(()=>0),
@@ -131,7 +131,9 @@ const Hospital = (() => {
   function step(s,input,dt) {
     if (s.paused || s.phase==="end") return;
     if (s.phase==="ready") {
-      if (!input.space) return;
+      s.countdown -= dt;
+      if (s.countdown > 1e-9) return;
+      s.countdown = 0;
       s.phase = "play";
       if (s.stage===2) newRecipe(s);
       return "talk";
