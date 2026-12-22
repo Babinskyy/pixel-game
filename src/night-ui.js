@@ -29,11 +29,18 @@ const NightUI = (() => {
   }
   function hud(s) {
     const rest=s.phase==="rest";
-    const [boss,second]=s.enemies.filter(e=>e.boss);
-    const label=second ? "Bossowie" : boss ? (boss.elite ? "Elita • " : "")+Night.species[boss.type].name : "Demony";
-    text("#objective",rest ? "Następna fala za" : "Fala "+s.wave+" • "+label);
-    const count=boss && !second ? Math.ceil(boss.hp)+"/"+boss.maxHp : String(s.enemies.length);
-    text("#score",rest ? Math.ceil(s.left)+" s" : count);
+    if (rest) {
+      text("#objective","Następna fala za");
+      text("#score",Math.ceil(s.left)+" s");
+    } else if (s.phase==="cleared" || s.phase==="choice") {
+      text("#objective","Fala "+s.wave+" ukończona");
+      text("#score","");
+    } else {
+      const [boss,second]=s.enemies.filter(e=>e.boss);
+      const label=second ? "Bossowie" : boss ? (boss.elite ? "Elita • " : "")+Night.species[boss.type].name : "Demony";
+      text("#objective","Fala "+s.wave+" • "+label);
+      text("#score",boss && !second ? Math.ceil(boss.hp)+"/"+boss.maxHp : String(s.enemies.length));
+    }
     text("#charges",s.levels.roll ? String(s.player.charges)+"/2" : "");
     text("#nightClock",clock(s.time)+"  •  "+Night.score(s)+" pkt"+
       (rest ? "\nEnter • Zacznij falę" : s.event ? "\n"+Night.events[s.event] : ""));

@@ -147,7 +147,7 @@ XXX.XbxxXxxbX.XXX
     }
   }
 
-  function enemy(c,e,time) {
+  function enemy(c,e,time,opacity=1) {
     const {x,y,type}=e;
     if (e.mode==="buried") {
       Art.shadow(c,x,y,17,5);
@@ -161,8 +161,9 @@ XXX.XbxxXxxbX.XXX
     c.translate(Math.round(x),Math.round(y));
     if (type==="maw") {
       if (!e.boss) c.scale(.52,.52);
-      Scene.beast(c,0,0,t,e.mode==="recover" ? 1 : 0,1);
+      Scene.beast(c,0,0,t,e.mode==="recover" ? 1 : 0,opacity);
     } else {
+      c.globalAlpha=opacity;
       const [r,b]=tints[type];
       Art.shadow(c,0,0,8*size,3);
       glow(c,0,-height/2,height,r,.35);
@@ -171,6 +172,10 @@ XXX.XbxxXxxbX.XXX
       pixels(c,{X:ink,r,b,x:"#241534",w:"#fff6be",y:"#ffb933"},-8,-height/size,masks[type]);
     }
     c.restore();
+    if (!e.hp) {
+      glow(c,x,y-height/2,height+10,"#ffb366",opacity*.8);
+      return;
+    }
     if (e.burn) {
       for (let i=0;i<6;i++) {
         const rise=(time*2+i*.34)%1;
@@ -261,6 +266,9 @@ XXX.XbxxXxxbX.XXX
     }
     for (const h of s.hazards) danger(c,h);
     for (const e of s.enemies) if (e.mode==="warn") danger(c,e);
+    for (const f of s.effects) {
+      if (f.kind==="death") enemy(c,f.enemy,t,(f.life/f.duration)**2);
+    }
     const actors=[...s.stones,...s.enemies].sort((a,b)=>a.y-b.y);
     for (const a of actors) {
       if (a.type) enemy(c,a,t);
@@ -290,6 +298,7 @@ XXX.XbxxXxxbX.XXX
       const age=1-f.life/f.duration;
       c.globalAlpha=1-age;
       if (f.kind==="ring") circle(c,f,f.radius*age,f.color,f.color+"33");
+      else if (f.kind==="death") Arena.sparks(c,f.enemy.x,f.enemy.y-9,age,"#ff7258",f.enemy.boss ? 40 : 14);
       else if (f.kind==="sparks") Arena.sparks(c,f.x,f.y-9,age,f.color,14);
       else {
         for (let y=f.y;y>0;y-=42) {

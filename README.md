@@ -75,6 +75,8 @@ Gared czeka na południowy wschód od fontanny. Po przyjęciu zadania trafisz na
 
 Co piątą falę staniesz do walki z bossem. Po jego ataku masz chwilę na zadanie podwójnych obrażeń. W dziesiątej fali pojawi się elitarny Kolos, a w piętnastej zmierzysz się z dwoma bossami naraz. Późniejsze fale powstają losowo i nie mają końca.
 
+Po czwartej fali zdrowie demonów rośnie coraz szybciej. Dotyczy to także roju i Pełzaczy przywoływanych przez Wyjca. Od szóstej fali demony szybciej odzyskują możliwość użycia ataku specjalnego. Ostrzeżenia przed atakami trwają tak samo długo.
+
 Po każdej fali wybierz jeden z trzech darów. Kliknij kartę albo naciśnij **1**, **2** lub **3**. Możesz łączyć dary i zdobywać kolejne poziomy tych samych ulepszeń. Listę swoich darów znajdziesz w menu pauzy. Po wyborze masz **10 sekund** na zmianę pozycji. **Enter** przywoła kolejną falę wcześniej.
 
 ![Wybór daru po fali demonów](assets/dary.png)

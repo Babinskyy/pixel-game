@@ -52,6 +52,70 @@ test("Kolejność fal i rosnąca siła demonów po piętnastej fali",()=>{
   assert.notDeepEqual(types(18),wave(18,()=>.9).enemies.map(e=>e.type));
 });
 
+test("Późniejsze Pełzacze wytrzymują Burzę, a przywołane rosną razem z nimi",()=>{
+  const hp=n=>wave(n).enemies[1].maxHp;
+  assert.deepEqual([1,2,3,4].map(hp),[2,2,2,2]);
+  assert.ok(hp(9)>3);
+  assert.ok(hp(31)-hp(21)>hp(21)-hp(11));
+  const s=wave(16);
+  const crawler=s.enemies[1];
+  s.enemies=[crawler];
+  crawler.freeze=3;
+  activate(s,3);
+  assert.equal(crawler.hp,crawler.maxHp-6);
+  assert.ok(crawler.hp>0);
+  Object.assign(crawler,{type:"howler",special:0,freeze:0});
+  run(s,1.1);
+  assert.equal(s.enemies.length,3);
+  for (const e of s.enemies.slice(1)) {
+    assert.ok(e.weak && e.hp>1 && e.hp<crawler.maxHp);
+  }
+});
+
+test("Specjalne ataki odnawiają się szybciej, ale czas na reakcję pozostaje taki sam",()=>{
+  function charge(n) {
+    const s=wave(n);
+    s.enemies.length=1;
+    const e=s.enemies[0];
+    Object.assign(e,{type:"maw",elite:false,x:100,y:218,special:1});
+    run(s,.8);
+    return s;
+  }
+  const early=charge(5), late=charge(30);
+  assert.equal(early.enemies[0].mode,"hunt");
+  assert.equal(late.enemies[0].mode,"warn");
+  run(early,.3);
+  assert.equal(early.enemies[0].warning,late.enemies[0].warning);
+});
+
+test("Burza kończąca falę pozostaje widoczna przed wyborem daru, także po pauzie",()=>{
+  const s=Night.create(()=>.5);
+  activate(s,3);
+  assert.equal(s.phase,"cleared");
+  assert.equal(s.stats.kills,2);
+  assert.equal(s.effects.filter(f=>f.kind==="bolt").length,2);
+  assert.equal(s.effects.filter(f=>f.kind==="death").length,2);
+  assert.equal(s.options.length,0);
+  assert.equal(Night.choose(s,0),false);
+  const time=s.time, score=Night.score(s);
+  run(s,.25,{attack:true,skip:true});
+  const bolt=s.effects.find(f=>f.kind==="bolt");
+  assert.ok(bolt.life>0 && bolt.life<bolt.duration);
+  s.paused=true;
+  const left=s.left;
+  run(s,2);
+  assert.equal(s.left,left);
+  s.paused=false;
+  run(s,.65);
+  assert.equal(s.phase,"cleared");
+  run(s,.15);
+  assert.equal(s.phase,"choice");
+  assert.equal(s.effects.length,0);
+  assert.equal(s.options.length,3);
+  assert.equal(s.time,time);
+  assert.equal(Night.score(s),score);
+});
+
 test("Po walce trzy różne dary, jeden wybór i pełne 10 sekund przerwy",()=>{
   const s=Night.create(()=>0);
   run(s,7,{attack:true});
@@ -177,6 +241,13 @@ test("Wampiryzm i eksplozje łańcuchowe zliczają demony i bossa tylko raz",()=
   assert.equal(s.stats.bosses,1);
   assert.equal(s.stats.damage,10);
   assert.equal(s.player.hp,3);
+  assert.equal(s.phase,"cleared");
+  const swing=s.player.swing;
+  run(s,.1,{attack:true});
+  assert.ok(s.player.swing>0 && s.player.swing<swing);
+  run(s,1,{attack:true});
+  assert.equal(s.player.swing,0);
+  assert.equal(s.stats.kills,10);
   assert.equal(s.phase,"choice");
 });
 

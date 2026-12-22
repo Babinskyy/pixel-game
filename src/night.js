@@ -8,6 +8,7 @@ const Night = (() => {
   const angle = (a,b) => Math.atan2(b.y-a.y,b.x-a.x);
   const tick = (value,dt) => Math.max(0,value-dt);
   const restTime = 10;
+  const clearTime = 1;
   const runeTime = .8;
   const recharge = 18;
   const signs = [
@@ -83,10 +84,18 @@ const Night = (() => {
     return state;
   }
 
+  function waveHealth(base,wave,weak) {
+    const scaled = base*(1+(wave-1)*.052);
+    // Give small demons a larger relative boost without turning bosses into long slogs.
+    const late = Math.max(0,wave-4);
+    const bonus = Math.sqrt(base/2)*late*(.2+.009*late);
+    return Math.round((scaled+bonus)*(weak ? .5 : 1));
+  }
+
   function spawn(s,type,pos,boss=false,elite=false,weak=false) {
     const base = species[type];
     const health = boss ? (elite ? 32 : 17) : base.hp;
-    const hp = weak ? 1 : Math.round(health*(1+(s.wave-1)*.052));
+    const hp = waveHealth(health,s.wave,weak);
     s.enemies.push({
       ...pos,type,boss,elite,hp,maxHp:hp,weak,
       speed:base.speed*(1+Math.min(1.2,(s.wave-1)*.025))*(weak ? .75 : 1),
@@ -118,6 +127,8 @@ const Night = (() => {
 
   function nextWave(s) {
     s.wave++;
+    // Only the cooldown speeds up. Telegraphs and counterattack windows stay intact.
+    s.specialRate = 1+Math.min(.5,Math.max(0,s.wave-5)*.02);
     s.phase = "play";
     s.left = 0;
     s.event = null;
@@ -192,7 +203,7 @@ const Night = (() => {
       s.enemies.splice(s.enemies.indexOf(dead),1);
       s.stats.kills++;
       if (dead.boss) s.stats.bosses++;
-      effect(s,"sparks",dead,28,"#ff7258");
+      s.effects.push({kind:"death",enemy:dead,life:.5,duration:.5});
       if (dead.type==="ripper") {
         s.hazards.push({x:dead.x,y:dead.y,radius:55,timer:.62,duration:.62});
       }
@@ -354,7 +365,7 @@ const Night = (() => {
     const p=s.player;
     const d=distance(e,p), a=angle(e,p);
     const speed=e.speed*(s.event==="blood" ? 1.4 : 1)*(e.slow ? .4 : 1);
-    e.special=tick(e.special,dt);
+    e.special=tick(e.special,dt*s.specialRate);
     if (e.type==="maw" && !e.special) {
       warn(e,"rush",e.elite ? .55 : .8,combat.rushRadius);
       e.target=combat.bound(p.x+75*Math.cos(a),p.y+75*Math.sin(a));
@@ -486,7 +497,19 @@ const Night = (() => {
   function step(s,input,dt) {
     const cues=[];
     if (s.paused || s.phase==="end" || s.phase==="choice") return cues;
-    s.effects=s.effects.filter(f=>(f.life-=dt)>0);
+    // Let the last hit play out, including the longest pulse (0.8 s).
+    // No new attacks, score changes or survival time during the transition.
+    const animationDt=s.phase==="cleared" ? dt*.8 : dt;
+    s.effects=s.effects.filter(f=>(f.life-=animationDt)>0);
+    if (s.phase==="cleared") {
+      hero(s,{},animationDt,cues);
+      if ((s.left-=dt)<=0) {
+        s.phase="choice";
+        s.options=drawGifts(s);
+        cues.push("win");
+      }
+      return cues;
+    }
     if (s.phase==="finish") {
       if ((s.ending+=dt)>=1) {
         s.phase="end";
@@ -522,19 +545,18 @@ const Night = (() => {
       s.player.hurt=s.player.swing=s.player.walk=0;
       cues.push("night");
     } else if (!s.enemies.length && !s.hazards.length) {
-      s.phase="choice";
-      s.options=drawGifts(s);
+      s.phase="cleared";
+      s.left=clearTime;
       s.shots=[];
       s.shards=[];
       s.near=null;
       s.progress=0;
-      cues.push("win");
     }
     return cues;
   }
 
   function score(s) {
-    const cleared = s.wave-(s.phase==="choice" || s.phase==="rest" ? 0 : 1);
+    const cleared = s.wave-(["cleared","choice","rest"].includes(s.phase) ? 0 : 1);
     return cleared*500+s.stats.kills*50+s.stats.bosses*500+Math.round(s.stats.damage)*5+s.stats.signs*75;
   }
 
