@@ -10,6 +10,8 @@
   <script defer src="src/combat.js"></script>
   <script defer src="src/sprites.js"></script>
   <script defer src="src/village.js"></script>
+  <script defer src="src/village-art.js"></script>
+  <script defer src="src/landscape.js"></script>
   <script defer src="src/square.js"></script>
   <script defer src="src/hospital.js"></script>
   <script defer src="src/infirmary.js"></script>
@@ -22,7 +24,13 @@
   <main aria-label="Ostatni krąg" data-place="village">
     <img id="forest" src="assets/polana.png" alt="">
     <img id="ruins" src="assets/arena.png" alt="">
-    <img id="market" src="assets/zielone-krainy.png" alt="">
+    <div id="village">
+      <canvas id="market" aria-hidden="true"></canvas>
+      <img class="rooms" src="assets/mlyn-lecznica.png" alt="" hidden>
+      <img class="rooms" src="assets/zagroda-piekarnia.png" alt="" hidden>
+      <img class="rooms" src="assets/straznica-kuznia.png" alt="" hidden>
+      <img class="rooms" src="assets/gospoda-stajnia.png" alt="" hidden>
+    </div>
     <img id="patient" src="assets/szpital.png" alt="" hidden>
     <img id="alchemy" src="assets/odtrutka.png" alt="" hidden>
     <canvas width="640" height="360" aria-label="Rynek w Zielonych Krainach"></canvas>
@@ -75,7 +83,7 @@
       <div id="movement"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Ruch<i></i></div>
       <div id="medicalKeys"></div>
       <div id="repair"><kbd>E</kbd> Aktywuj znak</div>
-      <div id="speak"><kbd>E</kbd> Rozmowa</div>
+      <div id="speak"><kbd>E</kbd> <span>Rozmowa / drzwi</span></div>
       <div id="fight"><kbd>Spacja</kbd> Cios <i></i><kbd>Shift</kbd> Unik</div>
       <i></i>
       <div><kbd>Esc</kbd> Pauza</div>

@@ -8,12 +8,25 @@ function walk(state,dx,dy,seconds) {
   for (let i=0;i<60*seconds;i++) Village.step(state,{dx,dy},1/60);
 }
 
+// Leave the square via the southern lamps, or pass west of the fountain.
+function approach(state,name) {
+  if (name==="Hertma") {
+    walk(state,-1,0,.94);
+    walk(state,0,-1,1.725);
+    walk(state,1,0,.55);
+  } else {
+    walk(state,0,1,1.275);
+    walk(state,name==="Mira" ? 1 : -1,0,3.2);
+  }
+  assert.equal(state.near?.name,name);
+  assert.equal(state.door,null);
+}
+
 test("Rozmowa wymaga podejścia do mieszkańca", () => {
   const state = Village.create();
   assert.equal(Village.talk(state),undefined);
   assert.equal(Village.answer(state,true),undefined);
-  walk(state,-1,0,1.1);
-  assert.equal(state.near.name,"Pistores");
+  approach(state,"Pistores");
   walk(state,1,0,1.1);
   assert.equal(state.near,null);
   assert.equal(Village.talk(state),undefined);
@@ -21,7 +34,7 @@ test("Rozmowa wymaga podejścia do mieszkańca", () => {
 
 test("Rozmowa i pauza wstrzymują ruch", () => {
   const state = Village.create();
-  walk(state,1,0,1);
+  approach(state,"Mira");
   state.paused = true;
   const before = structuredClone(state.player);
   assert.equal(Village.talk(state),undefined);
@@ -35,10 +48,10 @@ test("Rozmowa i pauza wstrzymują ruch", () => {
   assert.equal(Village.talk(state),undefined);
 });
 
-for (const [direction,name,mission] of [[-1,"Pistores","runes"],[1,"Mira","combat"]]) {
+for (const [name,mission] of [["Pistores","runes"],["Mira","combat"]]) {
   test(name + " pozwala wrócić po odmowie i przyjąć właściwe zadanie", () => {
     const state = Village.create();
-    walk(state,direction,0,1.1);
+    approach(state,name);
     const npc = Village.talk(state);
     assert.equal(npc.name,name);
     assert.equal(Village.answer(state,false),undefined);
@@ -57,9 +70,9 @@ for (const [direction,name,mission] of [[-1,"Pistores","runes"],[1,"Mira","comba
   });
 }
 
-test("Hertma czeka na północy rynku i pozwala przyjąć dyżur po odmowie", () => {
+test("Hertma czeka przy lecznicy i pozwala przyjąć dyżur po odmowie", () => {
   const state = Village.create();
-  walk(state,0,-1,.4);
+  approach(state,"Hertma");
   const npc = Village.talk(state);
   assert.equal(npc.name,"Hertma");
   assert.equal(npc.role,"Lekarka");
@@ -73,25 +86,29 @@ test("Hertma czeka na północy rynku i pozwala przyjąć dyżur po odmowie", ()
 
 test("Walka, znaki i dyżur są dostępne niezależnie", () => {
   const state = Village.create();
-  walk(state,1,0,1.1);
+  approach(state,"Mira");
   Village.talk(state);
   Village.complete(state,Village.answer(state,true));
-  walk(state,-1,0,2.2);
+  walk(state,-1,0,6.4);
+  assert.equal(state.near.name,"Pistores");
   assert.equal(state.reply,"");
   Village.talk(state);
   Village.complete(state,Village.answer(state,true));
-  walk(state,1,0,1.1);
-  walk(state,0,-1,.4);
+  walk(state,1,0,2.25);
+  walk(state,0,-1,3);
+  walk(state,1,0,.6);
+  assert.equal(state.near.name,"Hertma");
   Village.talk(state);
   Village.complete(state,Village.answer(state,true));
   assert.deepEqual([...state.completed],["combat","runes","hospital"]);
   assert.equal(Village.create().completed.size,0);
 });
 
-test("Bohater zatrzymuje się przed mieszkańcem i przy granicy rynku", () => {
+test("Bohater zatrzymuje się przed piekarzem i ścianą piekarni", () => {
   const state = Village.create();
-  walk(state,0,-1,.3);
-  walk(state,-1,0,3);
+  approach(state,"Pistores");
+  walk(state,0,-1,.22);
+  walk(state,-1,0,1);
   assert.equal(state.near.name,"Pistores");
   assert.ok(state.player.x > state.near.x);
   walk(state,0,-1,3);
@@ -99,4 +116,121 @@ test("Bohater zatrzymuje się przed mieszkańcem i przy granicy rynku", () => {
   walk(state,0,-1,1);
   assert.equal(state.player.y,y);
   assert.equal(state.player.walk,0);
+});
+
+test("Początkowy kadr mieści wszystkich zleceniodawców razem ze znacznikami", () => {
+  const {camera}=Village.create();
+  const {width,height}=Village.outdoors;
+  for (const npc of Village.residents) {
+    assert.ok(npc.x-camera.x>=20 && npc.x-camera.x<=width-20,npc.name);
+    assert.ok(npc.y-camera.y>=64 && npc.y-camera.y<=height-32,npc.name);
+  }
+});
+
+test("Kamera podąża za bohaterem i zatrzymuje się na brzegach mapy", () => {
+  const state = Village.create();
+  const start = {...state.camera};
+  walk(state,1,1,.4);
+  assert.ok(state.camera.x>start.x && state.camera.y>start.y);
+  assert.equal(Math.round(state.player.x)-state.camera.x,Village.outdoors.width/2);
+  assert.ok(Village.width*Village.height>=3*Village.outdoors.width*Village.outdoors.height);
+  const {width,height}=Village.outdoors;
+  for (const [x,y,left,top] of [[17,450,0,450-height*.6],[1635,436,Village.width-width,436-height*.6],
+    [700,100,700-width/2,0],[1400,887,Village.width-width,Village.height-height]]) {
+    assert.ok(Village.canWalk(x,y));
+    Object.assign(state.player,{x,y});
+    Village.step(state,{},0);
+    assert.deepEqual(state.camera,{x:left,y:top});
+  }
+});
+
+test("Z rynku da się dojść do wszystkich wejść i na pomost", () => {
+  const {player} = Village.create();
+  const queue = [[player.x,player.y]];
+  const seen = new Set();
+  const step = 6;
+  for (let i=0;i<queue.length;i++) {
+    const [x,y] = queue[i];
+    for (const [dx,dy] of [[0,step],[0,-step],[step,0],[-step,0]]) {
+      const key = (y+dy)*Village.width+x+dx;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (Village.canWalk(x+dx,y+dy)) queue.push([x+dx,y+dy]);
+    }
+  }
+  for (const target of [...Village.buildings,{name:"Pomost",x:195,y:243}]) {
+    assert.ok(queue.some(([x,y])=>Math.hypot(x-target.x,y-target.y)<10),target.name);
+  }
+  for (const {x,y} of [...Village.lamps,Village.fountain,{x:148,y:180}]) {
+    assert.equal(Village.canWalk(x,y),false);
+  }
+});
+
+test("Każde wnętrze ma gospodarza i wyjście pod właściwe drzwi", () => {
+  const state = Village.create();
+  Village.complete(state,"combat");
+  assert.equal(Village.useDoor(state),false);
+  for (const building of Village.buildings) {
+    Object.assign(state.player,{x:building.x,y:building.y+25});
+    Village.step(state,{},0);
+    assert.equal(state.door,building);
+    assert.equal(state.near,null);
+    state.paused=true;
+    assert.equal(Village.useDoor(state),false);
+    state.paused=false;
+    assert.ok(Village.useDoor(state));
+    assert.equal(state.room.name,building.name);
+    assert.deepEqual(state.camera,{x:0,y:0});
+    assert.equal(Village.useDoor(state),false);
+    walk(state,-1,-1,.87);
+    assert.equal(state.near.name,building.host);
+    Village.talk(state);
+    assert.equal(state.reply,building.line);
+    assert.equal(state.phase,"play");
+    walk(state,1,1,.87);
+    walk(state,0,1,.8);
+    assert.ok(Village.useDoor(state));
+    assert.equal(state.room,null);
+    assert.equal(state.player.x,building.x);
+    assert.ok(state.player.y>building.y);
+    assert.ok(Village.canWalk(state.player.x,state.player.y));
+    assert.equal(state.door,building);
+    assert.equal(state.reply,"");
+    assert.deepEqual([...state.completed],["combat"]);
+  }
+});
+
+test("Zleceniodawcy spacerują przy swoich budynkach i nie blokują drzwi", () => {
+  const state=Village.create();
+  const places={Pistores:"Piekarnia", Mira:"Strażnica", Hertma:"Lecznica"};
+  for (const [name,place] of Object.entries(places)) {
+    const npc=state.people.find(person=>person.name===name);
+    const building=Village.buildings.find(b=>b.name===place);
+    for (const [x,y] of npc.route) {
+      assert.ok(Math.hypot(x-building.x,y-building.y)<100);
+      assert.ok(Math.abs(x-building.x)>32);
+    }
+  }
+});
+
+test("Mieszkańcy poruszają się po drogach i zatrzymują podczas rozmowy i pauzy", () => {
+  const state=Village.create();
+  const actors=state.people;
+  const start=actors.map(a=>[a.x,a.y]);
+  walk(state,0,0,.4);
+  actors.forEach((a,i)=>assert.notDeepEqual([a.x,a.y],start[i]));
+  for (let i=0;i<60*48;i++) {
+    Village.step(state,{},1/60);
+    if (i%6===0) for (const a of actors) assert.ok(Village.canWalk(a.x,a.y),a.name || a.sprite);
+  }
+  approach(state,"Hertma");
+  assert.equal(Village.talk(state).name,"Hertma");
+  const frozen=structuredClone(actors);
+  walk(state,0,1,1);
+  assert.deepEqual(actors,frozen);
+  Village.answer(state,false);
+  state.paused=true;
+  walk(state,0,1,1);
+  assert.deepEqual(actors,frozen);
+  assert.notEqual(Village.create().people[0],state.people[0]);
 });

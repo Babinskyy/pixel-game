@@ -36,6 +36,7 @@ const Sound = (() => {
       tone(f*2.01, f*2, length*.6, .08, i*.12);
     });
     switch(event) {
+      case "door": tone(155,65,.16,.28,0,"triangle"); bells([587,784],.36); break;
       case "vial1": bells([330],.45); break;
       case "vial2": bells([440],.45); break;
       case "vial3": bells([660],.45); break;

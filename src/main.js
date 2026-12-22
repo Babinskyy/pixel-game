@@ -59,7 +59,9 @@
     if (villageMenu) {
       $("#chapter").textContent = "ZIELONE KRAINY";
       $("#heading").textContent = "Pauza";
-      $("#description").textContent = "Podejdź do mieszkańca z wykrzyknikiem i naciśnij E. Zadania możesz wykonać w dowolnej kolejności.";
+      $("#description").textContent = village.room
+        ? "Podejdź do schodów na dole i naciśnij E, żeby wyjść na zewnątrz."
+        : "Naciśnij E, żeby porozmawiać lub wejść do budynku. Zadań szukaj przy piekarni na zachodzie, lecznicy na północy i strażnicy na wschodzie.";
     } else if (place === "hospital") {
       $("#chapter").textContent = "SZPITAL • NOCNY DYŻUR";
       $("#heading").textContent = paused ? "Pauza" : won ? "Ranni ocaleni" : "Zabieg przerwany";
@@ -100,11 +102,22 @@
     modal();
   }
 
+  function setView() {
+    const outside = place==="village" && !village.room;
+    const view = outside ? Village.outdoors : Village.indoors;
+    if (c.canvas.width!==view.width) {
+      c.canvas.width=view.width;
+      c.canvas.height=view.height;
+    }
+    if (place==="village") Square.background(village.room);
+  }
+
   function start(destination,stage=0) {
     place = destination;
     village.phase = "play";
     village.paused = false;
     state = places[place].create(stage);
+    setView();
     $("main").dataset.place = place;
     $("main").classList.remove("attack","talking");
     $("#conversation").hidden = $("#greeting").hidden = true;
@@ -120,7 +133,14 @@
     updateHud();
   }
 
-  function talk() {
+  function interact() {
+    if (Village.useDoor(village)) {
+      clearInput();
+      setView();
+      Sound.cue("door");
+      villageHud();
+      return;
+    }
     const npc = Village.talk(village);
     if (!npc) return;
     clearInput();
@@ -173,7 +193,7 @@
     if (place === "village" && e.code === "KeyE") {
       if (!e.repeat && !state.paused) {
         Sound.start();
-        talk();
+        interact();
       }
       return;
     }
@@ -201,14 +221,23 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) loseFocus() });
 
   function villageHud() {
-    const npc = village.near;
+    const {near:npc,room,door,camera,player} = village;
+    const title = room ? room.name : "Zielone Krainy";
+    if ($("h1").textContent !== title) $("h1").textContent = title;
+    const action = door ? (room ? "Wyjdź" : "Wejdź") : npc ? "Rozmowa" : room ? "Wyjście przy schodach" : "Rozmowa / drzwi";
+    const control = $("#speak span");
+    if (control.textContent !== action) control.textContent = action;
     const greeting = $("#greeting");
-    greeting.hidden = !npc || village.phase === "talk";
+    greeting.hidden = (!npc && !door) || village.phase === "talk";
     if (greeting.hidden) return;
-    const text = village.reply || "E • Porozmawiaj — " + npc.name;
+    const text = door ? (room ? "E • Wyjdź na zewnątrz" : "E • Wejdź — " + door.name)
+      : village.reply || "E • Porozmawiaj — " + npc.name;
     if (greeting.textContent !== text) greeting.textContent = text;
-    greeting.style.left = npc.x/6.4 + "%";
-    greeting.style.top = (Math.min(npc.y,village.player.y)-46)/3.6 + "%";
+    const target = npc || door;
+    const x = target.x-camera.x;
+    const y = Math.min(target.y,player.y)-camera.y-49;
+    greeting.style.left = Math.max(23,Math.min(77,x/c.canvas.width*100)) + "%";
+    greeting.style.top = Math.max(22,y/c.canvas.height*100) + "%";
   }
 
   function combatHud() {

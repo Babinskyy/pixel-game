@@ -33,7 +33,9 @@ img, main > canvas, #overlay, #conversation {
   width: 100%;
   height: 100%;
 }
-img, canvas { image-rendering: pixelated }
+canvas { image-rendering: pixelated }
+#market { position: absolute; inset: 0; will-change: transform; image-rendering: auto }
+.rooms { height: 200% }
 [hidden], #audio:not(.muted) .mute, .muted .waves, .attack #quest, .attack footer, .attack #clock { display: none }
 #hud, #tools, #quest, #clock, footer, footer div {
   display: flex;
@@ -136,7 +138,7 @@ p { margin: .9cqw 0 1.8cqw; line-height: 1.1 }
 #resume, #accept { color: #ffd589 }
 
 /* Wioska */
-main:not([data-place="village"]) :is(#market, #speak),
+main:not([data-place="village"]) :is(#village, #speak),
 main:not([data-place="runes"]) :is(#forest, #repair),
 main:not([data-place="hospital"]) :is(#procedure, #medicalKeys),
 main:is([data-place="village"],[data-place="combat"]) #clock,

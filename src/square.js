@@ -130,7 +130,7 @@ XaaawXbbbyybbXwwwwX
 
   function resident(c,npc,t) {
     c.save();
-    c.translate(npc.x,npc.y);
+    c.translate(Math.round(npc.x),Math.round(npc.y));
     shadow(c,0,0,15,4);
     if (npc.sprite==="guard") {
       c.scale(-1,1);
@@ -149,8 +149,18 @@ XcwwMmX
 .XyyyX
 ..XhX`);
     }
-    const bob = Math.sin(t*2.7+npc.x)>.55 ? 1 : 0;
-    pixels(c,colors,-10,-sprites[npc.sprite].trim().split("\n").length+bob,sprites[npc.sprite]);
+    const bob = npc.walk ? -Math.round(Math.abs(Math.sin(npc.walk*10)))
+      : Math.sin(t*2.7+npc.x)>.55 ? 1 : 0;
+    const rows = sprites[npc.sprite].trim().split("\n");
+    if (npc.walk) {
+      const stride=Math.sin(npc.walk*10);
+      const boots=rows.splice(-4);
+      for (const dir of [-1,1]) {
+        const foot=boots.map(row=>dir<0 ? row.slice(0,10) : row.slice(10)).join("\n");
+        pixels(c,colors,(dir<0 ? -10 : 0)+dir*stride,-4-Math.max(0,dir*stride*2),foot);
+      }
+    }
+    pixels(c,colors,-10,bob-rows.length-(npc.walk ? 4 : 0),rows.join("\n"));
     if (npc.sprite==="baker") {
       pixels(c,colors,-11,-16+bob,`
 ....XXXXXX
@@ -184,7 +194,7 @@ XctttllGlX
     c.clearRect(0,0,32,32);
     glow(c,16,15,22,npc.sprite==="guard" ? "#487bd5" : "#51a783",.44);
     c.save();
-    c.translate(16-npc.x,41-npc.y);
+    c.translate(16-Math.round(npc.x),41-Math.round(npc.y));
     resident(c,npc,0);
     c.restore();
   }
@@ -220,30 +230,97 @@ XctttllGlX
 ......XXX`);
   }
 
-  function render(c,state) {
-    c.clearRect(0,0,640,360);
-    const t = state.time;
-    for (const [x,y] of [[209,103],[366,76],[399,83],[202,300],[428,302],[568,113]]) {
-      glow(c,x,y,32,"#ff8b21",.26+.06*Math.sin(t*5+x));
-    }
-    for (let i=0;i<32;i++) {
-      const spark = i<12;
-      const u = (t*(spark ? .64 : .1)+i*.618)%1;
-      const x = spark ? 568+Math.sin(i*42+u*3)*9 : (i*149)%640 + 5*Math.sin(t+i);
-      const y = spark ? 114-u*38 : 143+(i*87)%200-u*40;
-      c.globalAlpha = Math.sin(Math.PI*u)*.8;
-      box(c,"#ffdd83",x,y,1,spark ? 2 : 1);
-      glow(c,x,y,5,"#ff9126",.6);
-    }
-    c.globalAlpha = 1;
-    const p = state.player;
-    for (const npc of Village.residents) if (npc.y<=p.y) resident(c,npc,t);
-    Art.hero(c,p,t,false);
-    for (const npc of Village.residents) {
-      if (npc.y>p.y) resident(c,npc,t);
-      if (npc!==state.near) marker(c,npc,t,state.completed.has(npc.mission));
-    }
+  const map = document.querySelector("#market");
+  const rooms = document.querySelectorAll(".rooms");
+  const {width,height} = Village.outdoors;
+  map.style.width = Village.width/width*100+"%";
+  map.style.height = Village.height/height*100+"%";
+  Landscape.load(map);
+
+  // The browser scales the original backgrounds directly to the display.
+  // Only sprites and effects go through the pixel-art canvas.
+  function background(room) {
+    map.hidden = !!room;
+    rooms.forEach((image,i)=>{
+      image.hidden = !room || i!==Math.floor(room.tile/2);
+      if (!image.hidden) image.style.top = room.tile%2 ? "-100%" : "0";
+    });
   }
 
-  return { render, portrait };
+  function interior(c,{room,player,time:t,door}) {
+    if (room.tile===3 || room.tile===5) {
+      glow(c,room.tile===3 ? 322 : 300,105,67,"#ff6c14",.26+.05*Math.sin(t*11));
+    }
+    if (!door) {
+      c.save();
+      c.translate(320,324);
+      c.scale(1,-1);
+      VillageArt.threshold(c,0,0,t);
+      c.restore();
+    }
+    const [host]=room.people;
+    if (host.y<=player.y) VillageArt.walker(c,host);
+    Art.hero(c,player,t,false);
+    if (host.y>player.y) VillageArt.walker(c,host);
+  }
+
+  function render(c,state) {
+    c.clearRect(0,0,c.canvas.width,c.canvas.height);
+    if (state.room) return interior(c,state);
+    const {time:t,player,camera,people} = state;
+    map.style.transform = "translate("+(-camera.x/Village.width*100)+"%,"+(-camera.y/Village.height*100)+"%)";
+    const shade=c.createRadialGradient(width/2,height/2,width*.07,width/2,height/2,width*.58);
+    shade.addColorStop(0,"#080f321a");
+    shade.addColorStop(.65,"#050d3026");
+    shade.addColorStop(1,"#04062285");
+    c.fillStyle=shade;
+    c.fillRect(0,0,width,height);
+    c.save();
+    c.translate(-camera.x,-camera.y);
+    const visible = ({x,y})=>x>camera.x-70 && x<camera.x+width+70 && y>camera.y-32 && y<camera.y+height+80;
+    for (const building of Village.buildings) {
+      const [x,y]=building.chimney;
+      if (visible({x,y})) VillageArt.smoke(c,x,y,t);
+      if (visible(building) && building!==state.door) VillageArt.threshold(c,building.x,building.y-14,t);
+    }
+    const lamps=Village.lamps.filter(visible);
+    for (const {x,y,dir} of lamps) {
+      c.save();
+      c.translate(x+dir*16,y);
+      c.scale(1,.48);
+      glow(c,0,0,58,"#ff8134",.41+.03*Math.sin(t*5+x));
+      c.restore();
+    }
+    // Draw by foot position so the hero can pass behind people, lights and stonework.
+    const actors=[player,...people,...lamps,Village.fountain].filter(visible);
+    for (const a of actors.sort((a,b)=>a.y-b.y)) {
+      if (a===player) Art.hero(c,player,t,false);
+      else if (a===Village.fountain) {
+        VillageArt.fountain(c,a,t);
+        if (player.y<a.y && player.y>a.y-66 && Math.abs(player.x-a.x)<35) {
+          c.globalAlpha=.72;
+          Art.hero(c,player,t,false);
+          c.globalAlpha=1;
+        }
+      }
+      else if (a.dir) VillageArt.lamp(c,a,t);
+      else if (a.mission) resident(c,a,t);
+      else VillageArt.walker(c,a);
+    }
+    for (const npc of people) {
+      if (npc.mission && npc!==state.near && visible(npc)) marker(c,npc,t,state.completed.has(npc.mission));
+    }
+    for (let i=0;i<130;i++) {
+      const u=(t*.14+i*.618)%1;
+      const x=(i*149)%Village.width+6*Math.sin(t+i);
+      const y=(i*87)%Village.height-u*35;
+      if (!visible({x,y})) continue;
+      c.globalAlpha=Math.sin(Math.PI*u)*.85;
+      box(c,"#ffdf89",x,y,1,1);
+      glow(c,x,y,5,"#ff9126",.6);
+    }
+    c.restore();
+  }
+
+  return { render, portrait, background };
 })();

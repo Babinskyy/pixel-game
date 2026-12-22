@@ -4,9 +4,19 @@ Krótka gra pixel art na komputer. Otwórz `index.html` w przeglądarce. Gra dzi
 
 ## Zielone Krainy
 
-![Bohater na rynku w Zielonych Krainach przed piekarzem, lekarką i strażniczką](assets/rynek.png)
+![Widok rynku z fontanną, piekarnią, lecznicą i strażnicą](assets/rynek-wioski.png)
 
-Podejdź do mieszkańca z wykrzyknikiem i naciśnij **E**. Piekarz Pistores czeka po lewej stronie rynku i potrzebuje pomocy w ochronie chaty. Strażniczka Mira po prawej poprosi o pokonanie demona. Na wprost bohatera stoi lekarka Hertma, która szuka pomocy w szpitalu. Wszystkie trzy zadania są dostępne od początku.
+Kamera podąża za bohaterem po wiosce o wymiarach 1672 × 941 pikseli. W centrum rynku stoi fontanna z turkusowym kryształem. Wzdłuż ulic płoną latarnie, z kominów unosi się dym, a mieszkańcy spacerują między budynkami.
+
+Na północy znajdziesz młyn z pomostem, lecznicę i zagrodę. Na zachód od rynku są [piekarnia i targ](assets/targ-podglad.png), na wschód strażnica i kuźnia. Droga na południe prowadzi do gospody i stajni.
+
+Turkusowa strzałka wskazuje drzwi. Podejdź do schodów i naciśnij **E**, żeby wejść. W środku możesz porozmawiać z gospodarzem. Aby wrócić na ulicę, podejdź do schodów na dole ekranu i ponownie naciśnij **E**.
+
+![Rozmowa z Borysem w młynie](assets/mlyn.png)
+
+### Zadania mieszkańców
+
+Podejdź do mieszkańca z wykrzyknikiem i naciśnij **E**. Pistores czeka przy piekarni na zachodzie i potrzebuje pomocy w ochronie chaty. Mira pełni wartę przy strażnicy na wschodzie i poprosi o pokonanie demona. Hertmę znajdziesz przed lecznicą na północ od fontanny. Szuka pomocy w szpitalu. Wszystkie trzy zadania są dostępne od początku.
 
 W rozmowie kliknij odpowiedź albo wybierz ją strzałkami i zatwierdź Enterem. Przyjęcie zadania przenosi bohatera na miejsce. Po odmowie możesz wrócić do rozmowy w każdej chwili.
 
@@ -49,7 +59,7 @@ Trzeci błąd lub upływ czasu przerywa bieżący etap. Wybierz **Powtórz etap*
 | Klawisze | Działanie |
 | --- | --- |
 | WASD lub strzałki | Ruch |
-| E | Naciśnij obok mieszkańca, żeby porozmawiać. Przytrzymaj przy kamieniu, żeby aktywować znak |
+| E | Rozmowa, wejście do budynku lub wyjście na ulicę. Przytrzymaj przy kamieniu, żeby aktywować znak |
 | A / D lub strzałki w lewo i w prawo | Wybór odpowiedzi |
 | Enter | Zatwierdzenie odpowiedzi |
 | Spacja | Cios runicznym ostrzem. Przytrzymaj, żeby powtarzać ciosy |
@@ -61,14 +71,15 @@ Utrata aktywności okna wstrzymuje rozgrywkę. W menu pauzy podczas misji możes
 
 ## Pliki projektu
 
-- `src/village.js` zawiera listę mieszkańców, pozycje, treść rozmów, powiązania z zadaniami i logikę rynku. `src/square.js` rysuje mieszkańców, ich portrety i znaczniki.
+- `src/village.js` opisuje ulice, wnętrza, kamerę, trasy mieszkańców, rozmowy i powiązania z zadaniami. `src/square.js` rysuje bieżący widok wioski, postacie i znaczniki. `src/village-art.js` zawiera animacje przechodniów, latarni, dymu i fontanny.
 - `src/quest.js` zawiera reguły, pozycje kamieni, kolizje i czas na wykonanie zadania.
 - `src/combat.js` obsługuje ruch na arenie, ataki, uniki i obrażenia. `src/arena.js` rysuje pojedynek i ostrzeżenia.
 - `src/hospital.js` zawiera reguły i czas trzech minigier. `src/infirmary.js` rysuje dłonie, narzędzia i efekty zabiegów.
-- `src/sprites.js` i `src/scene.js` rysują postacie, kamienie, światła i animację bariery na płótnie 640 × 360.
+- `src/sprites.js` i `src/scene.js` rysują postacie, kamienie, światła i animację bariery na płótnie gry.
 - `src/main.js` obsługuje sterowanie, interfejs i pętlę gry.
 - `src/sound.js` generuje dźwięki przez Web Audio.
-- Tło [Zielonych Krain](assets/zielone-krainy.png) powstało we wbudowanym ImageGen. [Treść polecenia](assets/zielone-krainy.md) opisuje rynek i zabudowę.
+- Na zewnątrz kamera obejmuje 720 × 405 jednostek świata. Przy ładowaniu `src/landscape.js` łączy [siedem fragmentów wioski](assets/wioska/) w tło 3344 × 1882 piksele. Każdej jednostce świata odpowiadają 2 × 2 piksele tła. Postacie i efekty mają osobną warstwę. Jeśli któregoś fragmentu nie uda się wczytać, gra używa [pierwotnej mapy](assets/wioska.png).
+- Wnętrza mają po 1182 × 665 pikseli. Każdy arkusz zawiera dwa pomieszczenia. Są to [młyn i lecznica](assets/mlyn-lecznica.png), [zagroda i piekarnia](assets/zagroda-piekarnia.png), [strażnica i kuźnia](assets/straznica-kuznia.png) oraz [gospoda i stajnia](assets/gospoda-stajnia.png). [Polecenia do ImageGen](assets/wioska.md) opisują mapę i wnętrza.
 - Tło [polany](assets/polana.png) powstało w ImageGen. [Polecenie do generatora](assets/polana.md) opisuje kompozycję.
 - Tło [areny](assets/arena.png) powstało we wbudowanym ImageGen. [Treść polecenia](assets/arena.md) opisuje ruiny i układ pola walki.
 - Widoki [stołu zabiegowego](assets/szpital.png) i [stanowiska do przygotowania odtrutki](assets/odtrutka.png) powstały we wbudowanym ImageGen. [Treść obu poleceń](assets/szpital.md) opisuje sceny w szpitalu.
